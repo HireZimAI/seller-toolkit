@@ -1,75 +1,78 @@
 # Seller toolkit
 
-Three browser tools for academy students who sell AI services and hand delivery to a pod:
+Browser tools for academy students who sell AI services and hand delivery to a pod.
 
 | Page | Who sees it | What it does |
 | --- | --- | --- |
-| `index.html` — Discovery call companion | The student, on a second screen during call 1 | Walks four lanes (get clients, convert, deliver, keep and grow), records the owner's words and numbers, ranks the problems, writes the pod brief and the handoff checklist |
-| `present.html` — Call-2 presentation | The client, screen-shared on call 2 | Builds a deck from the saved audit: what we heard, one fix per slide with a demo or before/after and anonymised proof, where to start, pricing options, next steps |
-| `cards.html` — Pattern cards | The student, for study | One card per problem pattern, with the questions to ask and what to show |
+| `index.html` (`/`): Discovery call companion | The student, on a second screen during call 1 | Five steps in order: run the mini audit, read it back, lead with one fix, present on call 2, hand off to the pod. Keeps a list of the student's audits in the sidebar |
+| `present.html` (`/present`): Call-2 presentation | The client, screen-shared on call 2 | Builds a deck from the saved audit: what we heard, one fix per slide with a demo or before/after and anonymised proof, where to start, pricing options, next steps |
+| `cards.html` (`/cards`): Pattern cards | The student, for study | One card per problem pattern, with the questions to ask and what to show |
+| `signin.html` (`/signin`) | Members | Email sign-in link, and the not-a-member screen |
+| `verify.html` (`/verify`) | Members | Where the emailed link lands. One button press signs in |
+| `admin.html` (`/admin`) | The coaching team | Add or remove members. Review each student's audits |
 
-`patterns.js` is the single source of truth for the 17 problem patterns. All three pages read it. Correct a pattern there and every page changes.
-
-Plain HTML, CSS and JavaScript. No framework, no build step, no dependencies. Fonts load from Google Fonts.
+`patterns.js` is the single source of truth for the 17 problem patterns. `store.js` saves audits for the companion and the presentation. `server.js` serves the pages and runs sign-in, audit sync and the admin view.
 
 ## Run it locally
 
-Open `index.html` in a browser. Or serve the folder:
-
 ```bash
-npx serve .
+npm install
+npm start
 ```
+
+Open http://localhost:3000. Locally the server keeps data in `data/dev-db.json` (not committed) and shows the sign-in link on screen instead of emailing it. Set `ADMIN_EMAILS` to sign in as an admin, for example `ADMIN_EMAILS=you@example.com npm start`.
 
 ## Deploy to Railway
 
-1. Railway → New project → Deploy from GitHub repo → this repository, branch `main`.
-2. No settings needed: Railway installs the one dependency (`serve`) and runs `npm start`, which serves the folder on Railway's `PORT`.
-3. Settings → Networking → Generate domain, or add a custom domain such as `tools.hirezim.ai` and the CNAME record Railway shows.
+The `web` service deploys from `main` and runs `npm start`.
 
-Railway has no built-in member login. To limit it to paying members, put the custom domain behind Cloudflare Access (see below): proxy the domain through Cloudflare and add the Access application on it.
+1. In the project, add a **PostgreSQL** database. On the `web` service, add the variable `DATABASE_URL` = `${{Postgres.DATABASE_URL}}`.
+2. Create an account at an email provider. The server sends through **Resend**: verify your sending domain there, create an API key.
+3. Set these variables on the `web` service:
 
-## Deploy to Cloudflare Pages
+| Variable | Example | What it does |
+| --- | --- | --- |
+| `DATABASE_URL` | `${{Postgres.DATABASE_URL}}` | Where members, sessions and audits are kept |
+| `RESEND_API_KEY` | (from Resend) | Sends the sign-in emails. Never commit it |
+| `EMAIL_FROM` | `Seller toolkit <login@yourdomain.com>` | Sender of the sign-in emails, on the domain verified in Resend |
+| `ADMIN_EMAILS` | `you@yourdomain.com, coach@yourdomain.com` | Always admins. They can't be removed in the admin view |
+| `PROGRAM_URL` | `https://...` | Where the not-a-member screen sends people (must start with https://) |
+| `AUTH_REQUIRED` | `true` | Every page needs sign-in. Leave unset while piloting: sign-in is then optional |
+| `PUBLIC_URL` | `https://tools.yourdomain.com` | Base of the sign-in link. Defaults to Railway's domain. Set it when you add a custom domain |
+| `APP_NAME` | `Seller toolkit` | Name used in the sign-in email |
 
-1. Cloudflare dashboard → Workers & Pages → Create → Pages → Connect to Git → pick this repository.
-2. Framework preset: **None**. Build command: **leave empty**. Build output directory: **`/`**.
-3. Add a custom domain, for example `tools.hirezim.ai`.
+Until `DATABASE_URL`, `RESEND_API_KEY` and `EMAIL_FROM` are all set, accounts stay off and every page saves in the browser only, as before. The deploy log says which mode it is in.
 
-All three pages must be served from the **same domain**. Audits are kept in the browser's storage, which is per domain, so the presentation only sees audits made in the companion on the same domain.
+Custom domain: Settings, Networking, Custom domain, then add the CNAME record Railway shows. Then set `PUBLIC_URL`.
 
-### Limit it to paying members
+## Members and the admin view
 
-Use Cloudflare Access (Zero Trust) in front of the Pages domain. No code changes.
+- Only emails on the member list can sign in. Anyone else sees the not-a-member screen with a link to `PROGRAM_URL`.
+- Admins add members at `/admin`: paste emails, one per line. Removing a member signs them out everywhere; their audits are kept and they come back if you restore them.
+- The admin view shows each student's audits: the problems flagged and agreed, the first fix, pricing, and handoff checklist progress, with the owner's words and numbers.
+- Keep the list in step with Heartbeat by hand for now. Heartbeat's API (Grow and Scale plans) could automate it later.
 
-1. Zero Trust → Access → Applications → Add → Self-hosted → the tools domain.
-2. Login method: **One-time PIN** (emailed code, like Heartbeat's magic links).
-3. Policy: Allow → Include → **Emails** → the members' addresses (or an email list).
-4. Remove a member's email when they leave the program.
-
-Check Cloudflare's current Zero Trust pricing and seat limits before rollout. Keep the member list in step with Heartbeat by hand at first; Heartbeat's API (Grow and Scale plans) can automate it later.
-
-## Deploy inside Go High Level
-
-GHL pages take one block of HTML at a time, so use the single-file builds:
+## Single-file copies (Go High Level, Cloudflare Pages)
 
 ```bash
 node build.mjs
 ```
 
-This writes `dist/index.html`, `dist/present.html` and `dist/cards.html`, each with `patterns.js` inlined. To point the links between pages at your GHL page URLs, create `links.json` first:
+This writes `dist/index.html`, `dist/present.html` and `dist/cards.html`, with `patterns.js` and `store.js` inlined. These copies have no sign-in or admin view: audits save in each browser only. To point the links between pages at other URLs, create `links.json` first:
 
 ```json
 {"index.html": "/companion", "present.html": "/presentation", "cards.html": "/pattern-cards"}
 ```
 
-Paste each file into a Custom HTML/JS element on its own GHL page, all on the same domain. Check that GHL's custom code element accepts the file size (the companion is about 30 KB) and allows inline scripts. If it does not, host on Cloudflare Pages and link to it from GHL instead.
-
-Re-run `node build.mjs` after every change to `patterns.js` or a page. `dist/` is committed so a non-developer can copy the files without running anything.
+All pages must be on the same domain: the browser keeps audits per domain. Re-run `node build.mjs` after every change. `dist/` is committed so a non-developer can copy the files.
 
 ## Data and privacy
 
-- Everything saves in the student's own browser (`localStorage`, key `hz-call-companion-v1`). Nothing is sent to any server.
-- **Move audit** (companion header) copies an audit as a text code, to paste on another device or keep in a document as a backup.
-- Audits hold the business owner's words and numbers. Students should not post audit codes in public places.
+- Signed out: audits save in the browser only (`localStorage`).
+- Signed in: audits save in the browser and sync to the member's account, so they open on any device. Audits made while signed out move into the account at first sign-in. Signing out removes the account's copies from that browser.
+- Admins can read every student's audits. The sign-in page tells students this.
+- Sign-in links work once, for 15 minutes. Only a hash of each link and session is stored. Sessions last 30 days in an HttpOnly cookie.
+- **Share** (audit header) copies an audit as a message to paste on another device or send to a teammate. It holds the business owner's words and numbers, so students should share it only with themselves or their team.
 
 ## Rules the content must keep
 
@@ -90,12 +93,3 @@ Each pattern in `patterns.js` has:
 | `fix`, `out` | The kind of fix and the outcome, in plain words |
 | `show`, `ba` | What to show on call 2, and the before/after steps |
 | `pr` | Anonymised proof, only for work a pod has delivered |
-
-## Next phase: accounts
-
-When students need audits on every device without Move audit:
-
-- Put Cloudflare Access in front (above). Every request then carries the member's email in the `Cf-Access-Authenticated-User-Email` header, so no login code is needed.
-- Add a Cloudflare Worker with D1: `GET /api/audits` and `PUT /api/audits/:id`, keyed by that email.
-- Hook it in where the pages save. Both `save()` functions in `index.html` and `present.html` are marked `To add accounts, send cur to your server here`. Load from the API at start-up, keep `localStorage` as the offline copy.
-- Optional admin view for the customer success manager: read audits and handoff checklists before onboarding.

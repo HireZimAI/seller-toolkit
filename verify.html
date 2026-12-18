@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Finish signing in</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f8f3fa,#120c15);--ink:light-dark(#17121a,#f3eef5);--card:light-dark(#fff,#1e1524);--line:light-dark(#e7dfeb,#33273a);--mute:light-dark(#5d5464,#b2a7b9);--brand:#b02bd6;--warn:light-dark(#9a5b00,#f0b45a)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;padding:24px 16px}
+main{width:100%;max-width:440px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:28px 26px}
+h1{font:700 26px/1.15 "Inter Tight",Inter,system-ui,sans-serif;margin:0 0 6px}
+p{margin:10px 0 0}.note{font-size:14px;color:var(--mute)}
+button,.btn{display:inline-flex;align-items:center;justify-content:center;width:100%;min-height:48px;margin-top:16px;padding:10px 16px;border-radius:10px;border:1px solid var(--brand);background:var(--brand);color:#fff;font:600 16px Inter,system-ui,sans-serif;cursor:pointer;text-decoration:none}
+button:disabled{opacity:.6;cursor:wait}
+:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.err{color:var(--warn)}
+</style>
+</head>
+<body>
+<main>
+ <h1 id="h">Finish signing in</h1>
+ <p id="msg" class="note">Press the button to sign in on this device.</p>
+ <button id="go">Sign in</button>
+ <a class="btn" id="again" href="/signin" hidden>Get a new link</a>
+</main>
+<script>
+// The button stops email link-checkers from using up the one-time link before you open it.
+const q=new URLSearchParams(location.search),t=q.get('t')||'',next=q.get('next')||'/';
+history.replaceState(null,'',location.pathname);
+const $=id=>document.getElementById(id);
+const fail=(h,m)=>{$('h').textContent=h;$('msg').textContent=m;$('msg').className='err';$('go').hidden=true;$('again').hidden=false};
+if(!t)fail('This link is incomplete','Copy the whole link from the email, or ask for a new one.');
+$('go').onclick=async()=>{
+ $('go').disabled=true;$('go').textContent='Signing in…';
+ try{const r=await fetch('/api/auth/verify',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({t,next})});const j=await r.json();
+  if(j.status==='ok'){location.replace(j.next||'/');return}
+  if(j.status==='not_member')return fail("You're not on the member list","Your membership isn't active. Ask your coach.");
+  if(j.status==='slow')return fail('Too many tries','Wait 15 minutes, then ask for a new link.');
+  fail('This link has expired','Sign-in links work once, for 15 minutes. Ask for a new one.');
+ }catch(e){$('go').disabled=false;$('go').textContent='Sign in';$('msg').textContent='No connection. Check your internet and try again.'}
+};
+</script>
+</body>
+</html>

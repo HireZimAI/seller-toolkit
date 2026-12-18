@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Discovery call companion</title>
-<meta name="description" content="A second-screen tool for running a discovery call as a mini business audit. The seller walks four lanes (get clients, convert, deliver, keep and grow), flags the problems the owner describes, records the owner's own numbers and words, and gets a plain-language line for each problem plus a ranked readback and a recommended first fix. Ends with a copyable brief for the delivery team. Like a sales discovery checklist or audit worksheet.">
+<meta name="description" content="A second-screen tool for running a discovery call as a mini business audit, in five steps: run the mini audit across four lanes (get clients, convert, deliver, keep and grow) and flag the problems the owner describes; read them back; lead with one fix; present on call 2; hand off to the delivery pod with a brief and checklist. Keeps a list of past audits. Like a sales discovery checklist or audit worksheet.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -14,34 +14,111 @@
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"Inter Tight",Inter,system-ui,sans-serif;line-height:1.1;margin:0}
-h1{font-size:clamp(22px,3vw,30px)}h2{font-size:clamp(22px,2.6vw,28px)}h3{font-size:17px}
+h2{font-size:clamp(22px,2.6vw,28px)}h3{font-size:17px}
 button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
-button{min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600}
-button.go{background:var(--brand);border-color:var(--brand);color:#fff}
+button,a.btn{min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;color:inherit}
+button.go,a.btn.go{background:var(--brand);border-color:var(--brand);color:#fff}
 button.sm{min-height:36px;padding:4px 10px;font-size:14px}
+button.link{background:none;border:0;padding:4px 0;min-height:36px;text-decoration:underline;font-weight:600}
 input,select,textarea{min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);width:100%}
 textarea{min-height:72px;resize:vertical}
 label{display:block;font-size:14px;font-weight:600;color:var(--mute)}
 label>input,label>select,label>textarea{margin-top:4px;color:var(--ink);font-weight:400}
 :focus-visible{outline:3px solid var(--brand);outline-offset:2px}
-.wrap{max-width:1240px;margin:0 auto;padding-inline:max(16px,4vw)}
-.top{background:var(--deep);color:#f6eef9;padding-block:18px}
-.top .wrap{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
-.top h1{color:#fff}.top p{margin:2px 0 0;color:#d9c6e2;font-size:14px}
-.top .ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.top select{width:auto;max-width:240px;background:#3a1646;border-color:#5a2a6a;color:#fff}
-.top button{background:#3a1646;border-color:#5a2a6a;color:#fff}
-.top button.go{background:var(--brand);border-color:var(--brand)}
-#save{font-size:13px;color:#d9c6e2;width:100%}
-.biz{background:var(--tint);padding-block:16px}
-.biz .wrap{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}
-nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
-nav .wrap{display:flex;gap:6px;overflow-x:auto;padding-block:10px}
-nav button{flex:none;border-radius:999px;font-size:15px}
-nav button small{font-weight:400;color:var(--mute);margin-left:6px}
-nav button[aria-current=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-nav button[aria-current=true] small{color:inherit;opacity:.8}
-main{padding-block:24px 64px}
+[hidden]{display:none!important}
+
+/* layout: sidebar + main */
+.app{display:grid;grid-template-columns:290px minmax(0,1fr);min-height:100vh}
+.side{position:sticky;top:0;height:100vh;overflow:auto;background:var(--deep);color:#f6eef9;padding:20px 16px;display:flex;flex-direction:column;gap:18px}
+.side .brand{font:700 19px/1.2 "Inter Tight",Inter,sans-serif;color:#fff}
+.side .brand small{display:block;font:400 13px Inter,sans-serif;color:#d9c6e2;margin-top:2px}
+.side button,.side a.btn{background:#3a1646;border-color:#5a2a6a;color:#fff}
+.side button.go{background:var(--brand);border-color:var(--brand)}
+.side button.link{background:none;color:#f0d9f8}
+.side .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.side h2{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#cdb5d8;font-family:Inter,sans-serif;font-weight:600}
+.side input{background:#3a1646;border-color:#5a2a6a;color:#fff;min-height:38px;font-size:15px;margin-top:8px}
+.side input::placeholder{color:#cdb5d8}
+.list{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:4px}
+.list button{width:100%;text-align:left;display:block;background:transparent;border:1px solid transparent;font-weight:400;padding:8px 10px;min-height:0}
+.list button:hover{background:#3a1646}
+.list button[aria-current=true]{background:#4a1b59;border-color:#7a3a8c}
+.list b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.list small{display:block;font-size:12.5px;color:#d9c6e2}
+.list .empty-l{font-size:14px;color:#d9c6e2;padding:4px 2px}
+.side .study a{color:#fff;font-weight:600}
+.side .study p{margin:4px 0 0;font-size:13px;color:#d9c6e2}
+.acct{margin-top:auto;border-top:1px solid #4a2457;padding-top:14px;font-size:13px;color:#d9c6e2;display:grid;gap:6px}
+.acct b{color:#fff;word-break:break-all}
+.acct a{color:#fff;font-weight:600}
+.mbar{display:none}
+.scrim{display:none}
+@media(max-width:899px){
+ .app{grid-template-columns:minmax(0,1fr)}
+ .side{position:fixed;inset:0 auto 0 0;width:min(320px,88vw);z-index:30;transform:translateX(-102%);transition:transform .2s;box-shadow:0 0 40px #0006}
+ body.menu .side{transform:none}
+ body.menu .scrim{display:block;position:fixed;inset:0;background:#0007;z-index:25}
+ .mbar{display:flex;gap:10px;align-items:center;background:var(--deep);color:#fff;padding:8px 12px}
+ .mbar button{background:#3a1646;border-color:#5a2a6a;color:#fff}
+ .mbar b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+}
+.main{min-width:0}
+.wrap{max-width:1180px;margin:0 auto;padding-inline:max(16px,3vw)}
+
+/* audit header */
+.head{background:var(--tint);padding-block:16px 14px}
+.head .top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.head .name{flex:1 1 320px}
+.head .name input{font:700 clamp(20px,2.4vw,26px)/1.2 "Inter Tight",Inter,sans-serif;border-color:transparent;background:transparent;padding-inline:8px;margin-left:-8px}
+.head .name input:hover,.head .name input:focus{border-color:var(--line);background:var(--card)}
+.head .acts{display:flex;gap:8px;align-items:center}
+.head .details{display:grid;gap:10px;margin-top:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))}
+.head .details input{min-height:40px;font-size:15px}
+#save{font-size:13px;color:var(--mute);margin-top:8px}
+#save a{color:inherit;font-weight:600}
+
+/* steps */
+nav.steps{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav.steps ol{list-style:none;margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(150px,1fr));gap:6px;padding-block:10px;overflow-x:auto}
+nav.steps button{width:100%;height:100%;display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;align-items:center;text-align:left;padding:8px 10px;border-radius:12px;font-weight:600}
+nav.steps .n{grid-row:span 2;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--line);font-size:14px}
+nav.steps .t{font-size:14.5px;line-height:1.2}
+nav.steps small{font-size:12.5px;font-weight:400;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+nav.steps button.done .n{background:var(--ok);border-color:var(--ok);color:#fff}
+nav.steps button[aria-current=step]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+nav.steps button[aria-current=step] .n{border-color:var(--brand);background:var(--brand);color:#fff}
+.lanes{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}
+.lanes button{border-radius:999px;font-size:15px}
+.lanes button small{font-weight:400;color:var(--mute);margin-left:6px}
+.lanes button[aria-current=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.lanes button[aria-current=true] small{color:inherit;opacity:.8}
+.stephd{margin-bottom:18px}
+.stephd .k{font-size:13px;font-weight:600;color:var(--brand);text-transform:uppercase;letter-spacing:.06em}
+.stephd h2{margin-top:4px}
+.stephd p{margin:6px 0 0;color:var(--mute);max-width:75ch}
+main{padding-block:22px 64px}
+.how{margin:0 0 18px;padding-left:22px;display:grid;gap:6px;max-width:75ch}
+.status{display:grid;gap:8px;margin:0 0 18px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;max-width:760px}
+.status div{display:flex;gap:8px;align-items:baseline}
+.status .y{color:var(--ok);font-weight:700}.status .x{color:var(--warn);font-weight:700}
+.leadpick{list-style:none;margin:0 0 6px;padding:0;display:grid;gap:8px;max-width:860px}
+.leadpick label{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border:1px solid var(--line);border-radius:12px;cursor:pointer;color:var(--ink);font-weight:400;font-size:16px}
+.leadpick input{width:20px;height:20px;min-height:0;margin:2px 0 0;flex:none}
+.leadpick b{display:block}
+.leadpick small{color:var(--mute);font-size:13.5px}
+
+/* dialog */
+dialog{border:1px solid var(--line);border-radius:16px;padding:0;background:var(--card);color:var(--ink);width:min(560px,94vw);max-height:90vh}
+dialog::backdrop{background:#0008}
+dialog .in{padding:22px 22px 18px;display:grid;gap:12px}
+dialog h2{font-size:22px}
+dialog p{margin:0}
+dialog .opts{display:flex;flex-wrap:wrap;gap:8px}
+dialog textarea{font:13px/1.45 ui-monospace,Menlo,monospace;min-height:120px}
+dialog .ok{color:var(--ok);font-weight:600}
+dialog .bad{color:var(--warn);font-weight:600}
+dialog .x{justify-self:end}
+
 .lead{display:grid;gap:16px;grid-template-columns:minmax(0,1fr);margin-bottom:20px}
 .ask{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
 .ask b{display:block;font-size:13px;color:var(--mute);font-weight:600}
@@ -75,56 +152,186 @@ main{padding-block:24px 64px}
 .rb .act{display:flex;flex-direction:column;gap:6px;align-items:stretch}
 .rb label.ck{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--ink);min-height:36px;cursor:pointer}
 .rb label.ck input{width:20px;height:20px;min-height:0;margin:0}
-.door{margin-top:24px;border-radius:16px;background:var(--deep);color:#f6eef9;padding:20px 22px}
+.door{margin-top:18px;border-radius:16px;background:var(--deep);color:#f6eef9;padding:20px 22px;max-width:860px}
 .door h3{color:#fff;font-size:20px}
 .door p{margin:8px 0 0;max-width:70ch}
 .door .tag{display:inline-block;margin-top:10px;font-size:13px;background:#3a1646;padding:4px 10px;border-radius:99px}
-.bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;align-items:center}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px;align-items:center}
 .two{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
 pre{white-space:pre-wrap;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:16px;font:14px/1.55 ui-monospace,Menlo,monospace;overflow-x:auto;margin:0}
 .note{font-size:13px;color:var(--mute)}
 .chk{margin-top:28px;max-width:860px}.chk ul{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}.chk label.ck{display:flex;gap:10px;align-items:flex-start;font-size:16px;font-weight:400;color:var(--ink);min-height:44px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;cursor:pointer}.chk label.ck input{width:20px;height:20px;min-height:0;margin:2px 0 0;flex:none}.chk h3 .note{font-weight:400;margin-left:8px}
-.move{background:var(--soft);border-bottom:1px solid var(--line);padding-block:18px 20px}.move .wrap{display:grid;gap:14px}.move h2{font-size:22px}.move .mv{display:grid;gap:10px;align-content:start;border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--card)}.move textarea{font:13px/1.4 ui-monospace,Menlo,monospace;min-height:96px}.move #mv-close{justify-self:start}
 .warnbox{margin:0 0 16px;padding:10px 14px;border-radius:10px;border:1px solid var(--warn);color:var(--warn);font-size:14px}
 @media(min-width:900px){.lead{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<header class="top"><div class="wrap">
- <div><h1>Discovery call companion</h1><p>Run the mini audit. Flag what you hear. Read it back. Lead with one fix. <a href="cards.html" style="color:#fff">Pattern cards</a> · <a href="present.html" style="color:#fff">Call-2 presentation</a></p></div>
- <div class="ctl">
-  <label for="pick" style="color:#d9c6e2">Audit <select id="pick"></select></label>
-  <button id="new" class="go">New audit</button>
-  <button id="sample">Practice call</button>
-  <button id="move-btn" aria-expanded="false" aria-controls="move">Move audit</button>
- </div>
- <div id="save" role="status">Not saved yet</div>
-</div></header>
+<div class="app">
+<aside class="side" id="side" aria-label="Audits">
+ <div class="brand">Discovery call companion<small>Run the call in five steps</small></div>
+ <div class="row"><button id="new" class="go">New audit</button><button id="sample">Practice call</button></div>
+ <section aria-labelledby="mine-h">
+  <h2 id="mine-h">My audits</h2>
+  <input id="find" type="search" placeholder="Find a client" aria-label="Find an audit" hidden>
+  <ul class="list" id="audits"></ul>
+  <button class="link" id="open-shared">Open a shared audit</button>
+ </section>
+ <section class="study" aria-labelledby="study-h">
+  <h2 id="study-h">Before your first call</h2>
+  <p><a href="cards.html" target="_blank" rel="noopener">Study the pattern cards</a></p>
+  <p>The 17 problems owners describe, the questions to ask, and what to show.</p>
+ </section>
+ <div class="acct" id="acct" hidden></div>
+</aside>
+<div class="scrim" id="scrim"></div>
 
-<section class="biz" aria-label="Business"><div class="wrap">
- <label>Business name<input id="b-name" data-b="name" autocomplete="off"></label>
- <label>Industry<input id="b-industry" data-b="industry" autocomplete="off"></label>
- <label>Owner on the call<input id="b-contact" data-b="contact" autocomplete="off"></label>
- <label>Team size and locations<input id="b-size" data-b="size" autocomplete="off"></label>
-</div></section>
+<div class="main">
+ <div class="mbar"><button id="menu" aria-controls="side" aria-expanded="false">☰ Audits</button><b id="mtitle"></b></div>
+ <section class="head" aria-label="This audit"><div class="wrap">
+  <div class="top">
+   <label class="name"><span class="sr" hidden>Business name</span><input id="b-name" data-b="name" placeholder="Business name" aria-label="Business name" autocomplete="off"></label>
+   <div class="acts"><button id="share-audit">Share</button><button id="del" class="sm" aria-label="Delete this audit">Delete</button></div>
+  </div>
+  <div class="details">
+   <label>Industry<input id="b-industry" data-b="industry" autocomplete="off"></label>
+   <label>Owner on the call<input id="b-contact" data-b="contact" autocomplete="off"></label>
+   <label>Team size and locations<input id="b-size" data-b="size" autocomplete="off"></label>
+  </div>
+  <div id="save" role="status">Not saved yet</div>
+ </div></section>
+ <nav class="steps" aria-label="Steps"><ol class="wrap" id="steps"></ol></nav>
+ <main><div class="wrap" id="view"></div></main>
+</div>
+</div>
 
-<section id="move" class="move" hidden aria-label="Move an audit to another device"><div class="wrap">
- <div><h2>Move an audit to another device</h2><p class="note">Audits save in this browser only. To run call 2 on another laptop, copy the code here and paste it there. The code holds the owner's words and numbers, so send it only to yourself.</p></div>
- <div class="two">
-  <div class="mv"><h3>From this device</h3><p class="note">Copies the audit you have open now.</p><button class="go" id="mv-copy">Copy this audit</button><span class="note" id="mv-cp" role="status"></span><textarea id="mv-out" readonly aria-label="Audit code" hidden></textarea></div>
-  <div class="mv"><h3>On the other device</h3><label>Paste the audit code<textarea id="mv-in" spellcheck="false" autocomplete="off"></textarea></label><button class="go" id="mv-load">Load audit</button><span class="note" id="mv-msg" role="status"></span></div>
- </div>
- <button id="mv-close" class="sm">Close</button>
-</div></section>
-<nav aria-label="Call stages"><div class="wrap" id="tabs"></div></nav>
-<main><div class="wrap" id="view"></div></main>
+<dialog id="dlg" aria-labelledby="dlg-h"><div class="in" id="dlg-in"></div></dialog>
 
 <script>
 window.hzLoad=run=>{let n=0;
  const fail=()=>document.body.insertAdjacentHTML('afterbegin','<p role="alert" style="margin:0;padding:12px 16px;background:#7a1f1f;color:#fff;font:16px/1.4 system-ui,sans-serif">The pattern file did not load, so this page cannot start. Reload the page. If it keeps happening, open the call companion from its main link and come back from there.</p>');
- const go=()=>{if(window.HZ)return run();if(++n>3)return fail();const s=document.createElement('script');s.src='patterns.js';s.onload=go;s.onerror=()=>setTimeout(go,500*n);document.head.appendChild(s)};
+ const go=()=>{if(window.HZ&&window.HZStore)return run();if(++n>3)return fail();for(const f of ['patterns.js','store.js']){if(f==='patterns.js'&&window.HZ||f==='store.js'&&window.HZStore)continue;const s=document.createElement('script');s.src=f;s.onload=go;s.onerror=()=>setTimeout(go,500*n);document.head.appendChild(s)}};
  go()};
+</script>
+<script>
+// Audit storage shared by the companion and the presentation.
+// Signed out (or on a host with no server, such as Go High Level): audits stay in this browser.
+// Signed in: audits are kept in this browser and synced to the member's account, so they open on any device.
+(function () {
+  const ANON = 'hz-call-companion-v1', CUR = 'hz-present-current';
+  let me = null, cfg = {accounts: false, authRequired: false, programUrl: ''}, key = ANON;
+  const timers = {}, subs = [];
+  let state = 'local', dirty = new Set();
+
+  const read = k => { try { return JSON.parse(localStorage.getItem(k) || '{}') || {} } catch (e) { return {} } };
+  const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true } catch (e) { return false } };
+  const emit = (s, extra) => { state = s; for (const f of subs) f(s, extra) };
+
+  async function api(path, opt = {}) {
+    const r = await fetch(path, {credentials: 'same-origin', ...opt, headers: {'content-type': 'application/json', ...(opt.headers || {})}});
+    if (!r.ok) throw Object.assign(new Error('HTTP ' + r.status), {status: r.status});
+    return r.status === 204 ? null : r.json();
+  }
+
+  async function init() {
+    try {
+      const r = await fetch('/api/me', {credentials: 'same-origin', cache: 'no-store'});
+      if (r.ok && (r.headers.get('content-type') || '').includes('json')) { const j = await r.json(); cfg = {...cfg, ...(j.config || {})}; me = j.user || null }
+    } catch (e) { /* no server: this browser only */ }
+    if (cfg.authRequired && !me) {
+      location.href = '/signin?next=' + encodeURIComponent(location.pathname + location.search);
+      return new Promise(() => {});
+    }
+    if (me) {
+      key = 'hz-audits:' + me.email;
+      await migrate();
+      await sync();
+      addEventListener('online', flush);
+      setInterval(() => { if (dirty.size) flush() }, 30000);
+    } else emit('local');
+    addEventListener('storage', e => { if (e.key === key) emit(state, {external: true}) });
+    return {me, cfg};
+  }
+
+  // First sign-in on a device: audits made while signed out move into the account.
+  async function migrate() {
+    const anon = read(ANON), ids = Object.keys(anon);
+    if (!ids.length) return;
+    const mine = read(key);
+    for (const id of ids) if (!mine[id] || (anon[id].updated || 0) > (mine[id].updated || 0)) mine[id] = anon[id];
+    write(key, mine);
+    try { localStorage.removeItem(ANON) } catch (e) {}
+    for (const id of ids) dirty.add(id);
+    emit('saving', {moved: ids.length});
+  }
+
+  async function sync() {
+    let rows;
+    try { rows = await api('/api/audits') } catch (e) { emit(e.status === 401 ? 'signedout' : 'offline'); return }
+    const mine = read(key), server = {};
+    for (const r of rows) {
+      server[r.id] = r;
+      const l = mine[r.id];
+      if (r.deleted) { if (l && (l.updated || 0) <= r.updated) delete mine[r.id] }
+      else if (!l || r.updated > (l.updated || 0)) mine[r.id] = r.data;
+    }
+    for (const [id, a] of Object.entries(mine)) if (!server[id] || (a.updated || 0) > server[id].updated) dirty.add(id);
+    write(key, mine);
+    if (dirty.size) await flush(); else emit('synced');
+  }
+
+  async function flush() {
+    if (!me) return;
+    emit('saving');
+    const mine = read(key);
+    for (const id of [...dirty]) {
+      const a = mine[id];
+      try {
+        if (a) await api('/api/audits/' + encodeURIComponent(id), {method: 'PUT', body: JSON.stringify({updated: a.updated || Date.now(), data: a})});
+        dirty.delete(id);
+      } catch (e) {
+        if (e.status === 401) return emit('signedout');
+        if (e.status === 413 || e.status === 400) { dirty.delete(id); return emit('rejected') }
+        return emit('offline');
+      }
+    }
+    emit('synced');
+  }
+
+  const HZStore = {
+    init,
+    get me() { return me }, get config() { return cfg }, get state() { return state },
+    on(f) { subs.push(f) },
+    all() { return read(key) },
+    get(id) { return read(key)[id] || null },
+    list() { return Object.values(read(key)).sort((a, b) => (b.updated || 0) - (a.updated || 0)) },
+    current() { try { return localStorage.getItem(CUR) } catch (e) { return null } },
+    setCurrent(id) { try { localStorage.setItem(CUR, id) } catch (e) {} },
+    // Saves one audit. Other audits on the device are re-read first, so two open tabs don't overwrite each other.
+    put(a) {
+      const mine = read(key); mine[a.id] = a;
+      const ok = write(key, mine);
+      this.setCurrent(a.id);
+      if (!me) { emit(ok ? 'local' : 'full'); return }
+      dirty.add(a.id);
+      clearTimeout(timers.put); timers.put = setTimeout(flush, 800);
+      emit('pending');
+    },
+    async remove(id) {
+      const mine = read(key); delete mine[id]; write(key, mine); dirty.delete(id);
+      if (me) { try { await api('/api/audits/' + encodeURIComponent(id), {method: 'DELETE', body: JSON.stringify({updated: Date.now()})}) } catch (e) { emit('offline') } }
+    },
+    async signOut() {
+      if (dirty.size) await flush();
+      try { await api('/api/auth/logout', {method: 'POST', body: '{}'}) } catch (e) {}
+      // Remove this member's copies from a possibly shared computer. They stay in the account.
+      try { localStorage.removeItem(key); localStorage.removeItem(CUR) } catch (e) {}
+      location.href = '/signin';
+    }
+  };
+  window.HZStore = HZStore;
+})();
+
 </script>
 <script>
 // The one source of truth for the discovery-call patterns.
@@ -273,18 +480,24 @@ window.HZ = (() => {
 
 </script>
 <script>
-hzLoad(()=>{
-const {lanes:L,patterns:P,money}=window.HZ;
+hzLoad(async()=>{
+const {lanes:L,patterns:P}=window.HZ;
+const S=window.HZStore;
 const byId=Object.fromEntries(P.map(p=>[p.id,p]));
-const TABS=[...L.map((l,i)=>({k:'l'+i,n:l.n})),{k:'rb',n:'Readback'},{k:'brief',n:'Pod brief'}];
-const KEY='hz-call-companion-v1';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const blank=()=>({id:uid(),created:Date.now(),updated:Date.now(),biz:{name:'',industry:'',contact:'',size:''},view:'l0',p:{},wand:['','','',''],order:[],ok:{},rec:{tools:'',logins:'',dm:'',review:'',provide:'',timing:'',notes:''},chk:{}});
+const STEPS=[
+ {k:'audit',n:'Run the mini audit',v:'l0'},
+ {k:'rb',n:'Read it back',v:'rb'},
+ {k:'door',n:'Lead with one fix',v:'door'},
+ {k:'present',n:'Present on call 2',v:'present'},
+ {k:'brief',n:'Hand off to the pod',v:'brief'}];
+const stepOf=v=>/^l\d$/.test(v)?'audit':STEPS.some(s=>s.k===v)?v:'audit';
 
-let all={},cur=null,timer=null;
-try{all=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){all={}}
+let cur=null,timer=null,lastState='local';
+const {me,cfg}=await S.init();
 
 const ps=id=>cur.p[id]||(cur.p[id]={on:false,w:'',v:{},pain:0});
 const ready=p=>p.in.every(([k])=>ps(p.id).v[k]!==undefined&&ps(p.id).v[k]!=='');
@@ -295,38 +508,76 @@ function sayThis(p){
  if(!ready(p)){const miss=p.in.filter(([k])=>s.v[k]===undefined||s.v[k]==='').map(([,l])=>l.toLowerCase()).join(', ');return {miss:true,t:`Ask for: ${miss}`}}
  return {miss:false,t:window.HZ.sayThis(p,nums(p),words)};
 }
-function ranked(){
- const f=flagged().map(p=>p.id);
- let o=cur.order.filter(id=>f.includes(id));
- const rest=f.filter(id=>!o.includes(id)).sort((a,b)=>(ps(b).pain-ps(a).pain)||((byId[a].l>1)-(byId[b].l>1))||(ready(byId[b])-ready(byId[a])));
+function ranked(a=cur){
+ const on=id=>a.p[id]?.on,pain=id=>a.p[id]?.pain||0;
+ const f=P.filter(p=>on(p.id)).map(p=>p.id);
+ let o=(a.order||[]).filter(id=>f.includes(id));
+ const rd=id=>byId[id].in.every(([k])=>a.p[id]?.v?.[k]!==undefined&&a.p[id].v[k]!=='');
+ const rest=f.filter(id=>!o.includes(id)).sort((x,y)=>(pain(y)-pain(x))||((byId[x].l>1)-(byId[y].l>1))||(rd(y)-rd(x)));
  return [...o,...rest];
 }
+const agreed=(a=cur)=>ranked(a).filter(id=>a.ok?.[id]);
+const leadId=(a=cur)=>agreed(a)[0]||ranked(a)[0];
+const priced=a=>{const o=a.offer?.opt;return !!o&&Object.values(o).some(x=>x.on&&(x.amt||x.pct||x.setup))};
 
+/* ---------- saving ---------- */
 function save(){
- cur.updated=Date.now();all[cur.id]=cur;
- try{localStorage.setItem(KEY,JSON.stringify(all));localStorage.setItem('hz-present-current',cur.id)}catch(e){}
- clearTimeout(timer);
- timer=setTimeout(async()=>{
-  // Saves in this browser only. To add accounts, send `cur` to your server here.
-  showSave();
- },700);
+ cur.updated=Date.now();
+ clearTimeout(timer);timer=setTimeout(()=>{S.put(cur)},400);
+ $('save').textContent='Saving…';
 }
-function showSave(msg){
- const t=new Date(cur.updated).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});
- $('save').textContent=msg||`Saved in this browser at ${t}`;
+const tm=t=>new Date(t).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});
+function showSave(){
+ const s=lastState,t=cur?.updated?tm(cur.updated):'';
+ const el=$('save');
+ if(s==='full'){el.textContent="This browser's storage is full. Delete old audits, or share this one to keep a copy.";return}
+ if(S.me){
+  el.textContent={pending:'Saving…',saving:'Saving…',synced:`Saved to your account at ${t}`,offline:`Saved on this device at ${t}. It will sync to your account when you're back online.`,rejected:"Saved on this device, but your account wouldn't take it. Share it to keep a copy.",signedout:''}[s]||`Saved to your account at ${t}`;
+  if(s==='signedout')el.innerHTML=`Saved on this device. Your sign-in has ended, so it isn't syncing. <a href="/signin?next=/">Sign in again</a>`;
+  return}
+ el.innerHTML=`Saved on this device at ${esc(t)}.`+(cfg.accounts?` <a href="/signin?next=/">Sign in</a> to keep audits in your account.`:'');
+}
+S.on((s,x)=>{
+ // Another tab saved. The presentation only changes the pricing (offer), so take that; if this tab is in the background, take everything.
+ if(x?.external){const a=S.get(cur.id);if(a&&a.updated>cur.updated){if(document.visibilityState!=='visible')load(a,true);else if(a.offer){cur.offer=a.offer;renderSteps()}}renderList();return}
+ lastState=s;if(cur)showSave();
+ if(x?.moved)toast(`Moved ${x.moved} audit${x.moved>1?'s':''} from this device into your account.`);
+});
+function toast(m){const el=$('save');el.textContent=m}
+
+/* ---------- sidebar ---------- */
+const progress=a=>{const f=P.filter(p=>a.p?.[p.id]?.on).length;if(!f)return 'Step 1: mini audit';if(!agreed(a).length)return `Step 2: read back ${f} problem${f>1?'s':''}`;if(!priced(a))return 'Step 3–4: call 2';const c=Object.keys(a.chk||{}).filter(k=>a.chk[k]).length;return c>=9?'Handed off':'Step 5: handoff'};
+function renderList(){
+ const list=S.list().map(a=>a.id===cur.id?cur:a),q=$('find').value.trim().toLowerCase();
+ if(!list.some(a=>a.id===cur.id))list.unshift(cur);
+ $('find').hidden=list.length<6;
+ const shown=q?list.filter(a=>`${a.biz?.name} ${a.biz?.industry} ${a.biz?.contact}`.toLowerCase().includes(q)):list;
+ $('audits').innerHTML=shown.length?shown.map(a=>`<li><button data-open="${esc(a.id)}" aria-current="${a.id===cur.id}"><b>${esc(a.biz?.name||'Untitled audit')}</b><small>${esc([a.biz?.industry,new Date(a.updated||a.created).toLocaleDateString()].filter(Boolean).join(' · '))}</small><small>${esc(progress(a))}</small></button></li>`).join(''):`<li class="empty-l">${q?'No audit matches.':'No audits yet.'}</li>`;
+ $('mtitle').textContent=cur.biz.name||'Untitled audit';
+}
+function renderAcct(){
+ const el=$('acct');if(!cfg.accounts){el.hidden=true;return}
+ el.hidden=false;
+ el.innerHTML=me?`<span>Signed in as <b>${esc(me.email)}</b></span>${me.role==='admin'?'<a href="/admin">Admin view</a>':''}<button class="link" id="signout">Sign out</button>`
+  :`<span>Audits save on this device only.</span><a href="/signin?next=/">Sign in to keep them in your account</a>`;
 }
 
-function renderPick(){
- const list=Object.values({...all,[cur.id]:cur}).sort((a,b)=>b.updated-a.updated);
- $('pick').innerHTML=list.map(a=>`<option value="${esc(a.id)}"${a.id===cur.id?' selected':''}>${esc(a.biz.name||'Untitled audit')} · ${esc(new Date(a.created).toLocaleDateString())}</option>`).join('');
+/* ---------- steps ---------- */
+function stepInfo(k){
+ const f=flagged().length,a=agreed().length;
+ if(k==='audit')return {done:f>0,s:f?`${f} problem${f>1?'s':''} flagged`:'Walk the four lanes'};
+ if(k==='rb')return {done:f>0&&a===f,s:f?`${a} of ${f} agreed`:'After the four lanes'};
+ if(k==='door'){const id=leadId();return {done:a>0,s:a?byId[id].n:'Pick one to start with'}}
+ if(k==='present')return {done:priced(cur),s:priced(cur)?'Pricing set':'Set up before call 2'};
+ const c=chkDone();return {done:c===CHK.length,s:`${c} of ${CHK.length} ticked`};
 }
-function renderBiz(){for(const k of ['name','industry','contact','size'])$('b-'+k).value=cur.biz[k]||''}
-function count(i){const ps_=P.filter(p=>p.l===i);return ps_.filter(p=>cur.p[p.id]?.on).length}
-function renderTabs(){
- $('tabs').innerHTML=TABS.map((t,i)=>{
-  const c=i<4?count(i):t.k==='rb'?flagged().length:'';
-  return `<button data-tab="${t.k}" aria-current="${cur.view===t.k}">${esc(t.n)}${c!==''?`<small>${c}</small>`:''}</button>`}).join('');
+function renderSteps(){
+ const now=stepOf(cur.view);
+ $('steps').innerHTML=STEPS.map((s,i)=>{const x=stepInfo(s.k);return `<li><button data-step="${s.k}" class="${x.done?'done':''}"${s.k===now?' aria-current="step"':''}><span class="n" aria-hidden="true">${x.done?'✓':i+1}</span><span class="t">${esc(s.n)}</span><small>${esc(x.s)}</small></button></li>`}).join('');
 }
+const hd=(i,h,p)=>`<div class="stephd"><div class="k">Step ${i} of 5</div><h2>${esc(h)}</h2>${p?`<p>${p}</p>`:''}</div>`;
+function count(i){return P.filter(p=>p.l===i&&cur.p[p.id]?.on).length}
+
 function card(p){
  const s=ps(p.id),line=sayThis(p);
  return `<article class="pat${s.on?' on':''}" id="pat-${p.id}">
@@ -343,36 +594,54 @@ function card(p){
 }
 function renderLane(i){
  const l=L[i];
- return `<div class="lead"><div><h2>${i+1}. ${esc(l.n)}</h2><p class="note">${esc(l.s)} · tap "Heard this" when the owner describes a problem, then get their numbers.</p></div>
+ return `${hd(1,'Run the mini audit','Walk the four lanes in order. When the owner describes a problem, tap <b>Heard this</b>, then get their numbers and their words.')}
+  <div class="lanes" role="group" aria-label="Lanes">${L.map((x,j)=>`<button data-lane="${j}" aria-current="${j===i}">${j+1}. ${esc(x.n)}<small>${count(j)}</small></button>`).join('')}</div>
+  <div class="lead"><div><h3>${i+1}. ${esc(l.n)}</h3><p class="note">${esc(l.s)}</p></div>
   <div class="ask"><b>Open with</b><p>"${esc(l.o)}"</p></div></div>
   <div class="grid">${P.filter(p=>p.l===i).map(card).join('')}</div>
   <div class="wand ask"><b>Close the lane with the magic wand</b><p>"If you could make one task in this area disappear, which would it be?"</p>
   <label style="margin-top:10px">Their answer<textarea id="wand-${i}" data-wand="${i}">${esc(cur.wand[i])}</textarea></label></div>
-  <div class="bar">${i>0?`<button data-tab="l${i-1}">Back</button>`:''}<button class="go" data-tab="${i<3?'l'+(i+1):'rb'}">${i<3?'Next lane: '+esc(L[i+1].n):'Go to readback'}</button></div>`;
-}
-function door(r){
- const okd=r.filter(id=>cur.ok[id]);
- const id=okd[0]||r[0];if(!id)return '';
- const p=byId[id];
- return `<div class="door"><h3>Lead with: ${esc(p.n)}</h3>
-  <p>Phase 1 (90 days): ${esc(p.fix)}, so ${esc(p.out)}. Everything else on this list becomes phase 2.</p>
-  <span class="tag">${okd.length?'Confirmed by the owner':'Not confirmed yet: read the list back first'}</span>
-  <p>Next step: book the second call, then open the <a href="present.html" style="color:#fff">call-2 presentation</a> built from this audit.</p></div>`;
+  <div class="bar">${i>0?`<button data-lane="${i-1}">Back</button>`:''}<button class="go" data-${i<3?`lane="${i+1}"`:'step="rb"'}>${i<3?'Next lane: '+esc(L[i+1].n):'Next step: read it back'}</button></div>`;
 }
 function renderRb(){
- const r=ranked(),skipped=L.map((l,i)=>[l,i]).filter(([,i])=>!count(i)&&!cur.wand[i].trim()).map(([l])=>l.n);
- if(!r.length)return `<h2>Readback</h2><div class="empty" style="margin-top:16px">No problems flagged yet. Walk the four lanes and tap "Heard this" when the owner describes a problem.</div>`;
- return `<div class="lead"><div><h2>Here's what I heard</h2><p class="note">Read each line out. Tick it when the owner agrees. Reorder until the top one is what they'd fix first.</p></div>
-  <div class="ask"><b>Say</b><p>"Before we finish, let me read back what I heard, and you tell me if I've got it right."</p></div></div>
+ const r=ranked(),skipped=L.filter((l,i)=>!count(i)&&!cur.wand[i].trim()).map(l=>l.n);
+ const h=hd(2,'Read it back',"Read each line out. Tick it when the owner agrees. Move lines until the top one is what they'd fix first.");
+ if(!r.length)return `${h}<div class="empty">No problems flagged yet. Go back to step 1 and tap "Heard this" when the owner describes a problem.</div><div class="bar"><button class="go" data-step="audit">Back to step 1</button></div>`;
+ return `${h}<div class="ask" style="max-width:760px;margin-bottom:18px"><b>Say</b><p>"Before we finish, let me read back what I heard, and you tell me if I've got it right."</p></div>
   ${skipped.length?`<p class="warnbox">Lanes not covered yet: ${esc(skipped.join(', '))}.</p>`:''}
   <ol class="rb">${r.map((id,i)=>{const p=byId[id],s=ps(id),line=sayThis(p);return `<li>
    <span class="n">${i+1}</span>
    <div><div class="meta">${esc(L[p.l].n)} · ${esc(p.n)} · hurts ${s.pain||'?'} of 5</div><p class="say"${line.miss?' style="color:var(--warn)"':''}>${esc(line.t)}</p></div>
    <div class="act"><label class="ck"><input type="checkbox" id="ok-${id}" data-ok="${id}"${cur.ok[id]?' checked':''}> Agreed</label>
    <button class="sm" data-mv="${id}" data-d="-1" aria-label="Move up"${i===0?' disabled':''}>Up</button><button class="sm" data-mv="${id}" data-d="1" aria-label="Move down"${i===r.length-1?' disabled':''}>Down</button></div></li>`}).join('')}</ol>
-  ${door(r)}
-  <div class="bar"><button id="copy-rb">Copy readback</button><button class="go" data-tab="brief">Pod brief</button><span class="note" id="cp-rb"></span></div>
-  <p class="note">Every amount is an estimate built only from the owner's own numbers. Say so when you read it.</p>`;
+  <p class="note">Every amount is an estimate built only from the owner's own numbers. Say so when you read it.</p>
+  <div class="bar"><button data-step="audit">Back</button><button id="share-rb">Share readback</button><button class="go" data-step="door">Next step: lead with one fix</button></div>`;
+}
+function renderDoor(){
+ const h=hd(3,'Lead with one fix','Agree the one fix to start with, then book call 2. Everything else becomes phase 2.');
+ const r=ranked(),a=agreed(),pool=a.length?a:r,id=leadId();
+ if(!r.length)return `${h}<div class="empty">Nothing to lead with yet. Flag problems in step 1 and read them back in step 2.</div>`;
+ const p=byId[id],biz=(cur.biz.name||'your business').replace(/^Practice:\s*/,'');
+ return `${h}${a.length?'':'<p class="warnbox">The owner hasn\'t agreed to any problem yet. Read the list back in step 2 first.</p>'}
+  <ul class="leadpick" role="radiogroup" aria-label="First fix">${pool.map(x=>`<li><label><input type="radio" name="lead" data-lead="${x}"${x===id?' checked':''}><span><b>${esc(byId[x].n)}</b><small>${esc(byId[x].fix)}${cur.ok[x]?'':' · not agreed yet'}</small></span></label></li>`).join('')}</ul>
+  <div class="door"><h3>Lead with: ${esc(p.n)}</h3>
+   <p>Phase 1 (90 days): ${esc(p.fix)}, so ${esc(p.out)}. Everything else on the list becomes phase 2.</p>
+   <span class="tag">${cur.ok[id]?'Agreed by the owner':'Not agreed yet'}</span></div>
+  <div class="lead" style="margin-top:18px">
+   <div class="ask"><b>Say</b><p>"If we fix one thing first, it's ${esc(p.n.toLowerCase())}. That's the first 90 days. The rest comes after."</p></div>
+   <div class="ask"><b>Book call 2</b><p>"Can we find 45 minutes this week? I'll show you how this would work for ${esc(biz)}."</p></div></div>
+  <div class="bar"><button data-step="rb">Back</button><button class="go" data-step="present">Next step: present on call 2</button></div>`;
+}
+function renderPresent(){
+ const a=agreed(),id=leadId(),pr=priced(cur);
+ const row=(ok,t)=>`<div><span class="${ok?'y':'x'}">${ok?'✓':'!'}</span><span>${t}</span></div>`;
+ return `${hd(4,'Present on call 2','The presentation is built from this audit. Set it up before the call, then share your screen.')}
+  <ol class="how"><li>Open the presentation before the call.</li><li>Add your company name and the pricing options that fit what the owner said.</li><li>On the call, share your screen and press <b>Present full screen</b>.</li></ol>
+  <div class="status">${row(a.length>0,a.length?`${a.length} problem${a.length>1?'s':''} the owner agreed to`:'No problems agreed yet (step 2)')}
+   ${row(!!id&&!!cur.ok[id],id?`Leads with: ${esc(byId[id].n)}`:'No first fix yet (step 3)')}
+   ${row(pr,pr?'Pricing options set':'Pricing not set yet: do it in the presentation')}</div>
+  <p class="note" style="max-width:75ch">The client sees your company name, never ours. The slides show no dates, durations or tool names: those come from the pod's plan after you hire it.</p>
+  <div class="bar"><button data-step="door">Back</button><a class="btn go" href="present.html" id="open-present">Open the presentation</a><button data-step="brief">Next step: hand off to the pod</button></div>`;
 }
 const CHK=[
  ['signed','The client has signed with you, on the pricing option you agreed'],
@@ -386,7 +655,7 @@ const CHK=[
  ['kick','The onboarding call is booked with the pod lead and the customer success manager']];
 const chkDone=()=>CHK.filter(([k])=>cur.chk?.[k]).length;
 function brief(){
- const r=ranked(),b=cur.biz,d=r.filter(id=>cur.ok[id])[0]||r[0];
+ const r=ranked(),b=cur.biz,d=leadId();
  const lines=[`POD BRIEF: ${b.name||'Untitled'}`,`Industry: ${b.industry||'-'} · Team: ${b.size||'-'} · Owner: ${b.contact||'-'}`,`Audit date: ${new Date(cur.created).toLocaleDateString()}`,'',`DOOR OPENER (phase 1): ${d?byId[d].n+' -> '+byId[d].fix:'-'}`,'','CONFIRMED PROBLEMS, IN THE OWNER\'S ORDER'];
  r.forEach((id,i)=>{const p=byId[id],s=ps(id);lines.push(`${i+1}. [${L[p.l].n}] ${p.n}${cur.ok[id]?'':' (not confirmed)'}`,`   Owner said: "${s.w.trim()||'-'}"`,`   Numbers: ${p.in.map(([k,l])=>`${l}: ${s.v[k]??'-'}`).join('; ')}`,`   Hurts: ${s.pain||'-'} of 5 · Fix type: ${p.fix}`)});
  lines.push('','MAGIC WAND ANSWERS');L.forEach((l,i)=>lines.push(`${l.n}: ${cur.wand[i].trim()||'-'}`));
@@ -395,8 +664,8 @@ function brief(){
  return lines.join('\n');
 }
 function renderBrief(){
- return `<div class="lead"><div><h2>Pod brief</h2><p class="note">Fill in access and timing before you hang up. The pod starts its 3DX from this.</p></div>
-  <div class="ask"><b>Ask</b><p>"Which tools do you use today, and who has the logins?"</p></div></div>
+ return `${hd(5,'Hand off to the pod','Once the client signs, hire the pod and share this brief with it, with both call recordings. The pod writes the 3DX plan from them.')}
+  <div class="ask" style="max-width:760px;margin-bottom:18px"><b>Ask the owner</b><p>"Which tools do you use today, and who has the logins?"</p></div>
   <div class="two">
    <div style="display:grid;gap:12px">
     <label>Current tools (CRM, phone, email, website)<textarea id="r-tools" data-r="tools">${esc(cur.rec.tools)}</textarea></label>
@@ -407,22 +676,27 @@ function renderBrief(){
     <label>Timing and budget signal<input id="r-timing" data-r="timing" value="${esc(cur.rec.timing)}" autocomplete="off"></label>
     <label>Other notes<textarea id="r-notes" data-r="notes">${esc(cur.rec.notes)}</textarea></label>
    </div>
-   <div><pre id="brief">${esc(brief())}</pre><div class="bar"><button class="go" id="copy-brief">Copy brief</button><span class="note" id="cp-brief"></span></div></div>
+   <div><pre id="brief">${esc(brief())}</pre><div class="bar"><button class="go" id="share-brief">Share brief</button></div></div>
   </div>
   <section class="chk" aria-labelledby="chk-h"><h3 id="chk-h">Handoff checklist <span class="note" id="chk-n">${chkDone()} of ${CHK.length} done</span></h3>
    <p class="note">Tick these before the pod's kickoff. Most project delays come from clients slow to review the work or send what the pod needs, so agree both now.</p>
    <ul>${CHK.map(([k,t])=>`<li><label class="ck"><input type="checkbox" id="chk-${k}" data-chk="${k}"${cur.chk?.[k]?' checked':''}> ${esc(t)}</label></li>`).join('')}</ul>
-  </section>`;
+  </section>
+  <div class="bar"><button data-step="present">Back</button></div>`;
 }
 function render(){
- renderTabs();
- const v=cur.view;
- $('view').innerHTML=v==='rb'?renderRb():v==='brief'?renderBrief():renderLane(Number(v.slice(1)));
+ renderSteps();
+ const v=cur.view,k=stepOf(v);
+ $('view').innerHTML=k==='audit'?renderLane(/^l\d$/.test(v)?Number(v[1]):0):k==='rb'?renderRb():k==='door'?renderDoor():k==='present'?renderPresent():renderBrief();
 }
-function load(a){cur=a;try{localStorage.setItem('hz-present-current',a.id)}catch(e){}renderPick();renderBiz();render();if(cur.updated)showSave()}
+function renderBiz(){for(const k of ['name','industry','contact','size'])$('b-'+k).value=cur.biz[k]||''}
+function load(a,quiet){cur=a;cur.rec={...blank().rec,...(cur.rec||{})};cur.chk=cur.chk||{};cur.ok=cur.ok||{};cur.order=cur.order||[];cur.wand=cur.wand||['','','',''];S.setCurrent(a.id);renderBiz();render();renderList();showSave();if(!quiet)closeMenu()}
+function go(view){cur.view=view;save();render();scrollTo({top:0})}
+
+/* ---------- share ---------- */
 const PFX='HZ-AUDIT-1:';
 const enc=a=>{const b=new TextEncoder().encode(JSON.stringify(a));let s='';for(let i=0;i<b.length;i+=8192)s+=String.fromCharCode(...b.subarray(i,i+8192));return PFX+btoa(s)};
-const dec=t=>{t=t.replace(/\s+/g,'');if(!t.startsWith(PFX))throw new Error('prefix');const bin=atob(t.slice(PFX.length));return JSON.parse(new TextDecoder().decode(Uint8Array.from(bin,c=>c.charCodeAt(0))))};
+const dec=t=>{const m=String(t).replace(/\s+/g,'').match(/HZ-AUDIT-1:([A-Za-z0-9+/=]+)/);if(!m)throw new Error('prefix');const bin=atob(m[1]);return JSON.parse(new TextDecoder().decode(Uint8Array.from(bin,c=>c.charCodeAt(0))))};
 const str=(x,n=2000)=>typeof x==='string'?x.slice(0,n):(typeof x==='number'?String(x).slice(0,n):'');
 function clean(a){
  if(!a||typeof a!=='object'||typeof a.biz!=='object'||typeof a.p!=='object')throw new Error('shape');
@@ -442,44 +716,98 @@ function clean(a){
   b.offer={seller:str(o.seller,120),word:str(o.word,40),inc:o.inc&&typeof o.inc==='object'?Object.fromEntries(P.filter(p=>o.inc[p.id]).map(p=>[p.id,true])):null,opt}}
  b.view='rb';return b;
 }
+const dlg=$('dlg');
+function openDlg(html){$('dlg-in').innerHTML=html+'<button class="sm x" data-close>Close</button>';if(!dlg.open)dlg.showModal()}
+dlg.addEventListener('click',e=>{if(e.target===dlg||e.target.closest('[data-close]'))dlg.close()});
+async function copyText(t){try{await navigator.clipboard.writeText(t);return true}catch(e){return false}}
+let shareCtx=null;
+async function share({title,note,text,subject}){
+ shareCtx={text,subject,title};
+ const ok=await copyText(text);
+ openDlg(`<h2 id="dlg-h">${esc(title)}</h2>
+  <p class="${ok?'ok':'bad'}" id="sh-msg" role="status">${ok?'Copied to your clipboard. Paste it anywhere.':'Copy was blocked. Select the text below and copy it.'}</p>
+  ${note?`<p class="note">${note}</p>`:''}
+  <div class="opts"><button class="go" data-sh="email">Email it</button>${navigator.share?'<button data-sh="native">Send with another app</button>':''}<button data-sh="copy">Copy again</button></div>
+  <label>What you're sharing<textarea readonly id="sh-text">${esc(text)}</textarea></label>`);
+ if(!ok){const t=$('sh-text');t.focus();t.select()}
+}
+async function shareAct(k){
+ const {text,subject,title}=shareCtx,msg=$('sh-msg');
+ if(k==='copy'){const ok=await copyText(text);msg.className=ok?'ok':'bad';msg.textContent=ok?'Copied again.':'Copy was blocked. Select the text below and copy it.';return}
+ if(k==='native'){try{await navigator.share({title,text})}catch(e){}return}
+ if(k==='email'){
+  const fits=text.length<=1800;
+  if(!fits)await copyText(text);
+  const body=fits?text:'Paste here: it is on your clipboard.\n';
+  location.href=`mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  msg.className='ok';msg.textContent=fits?'Opening your email app…':"Opening your email app. It's too long to put in the email for you, so paste it into the email (it's on your clipboard).";
+ }
+}
+function shareAudit(){
+ const name=cur.biz.name||'Untitled audit',base=location.origin+location.pathname.replace(/[^/]*$/,'');
+ share({title:'Share this audit',subject:`Audit: ${name}`,
+  note:(S.me?'Your audits already open on any device you sign in on. Use this to send one to a teammate. ':'')+"It holds the owner's words and numbers, so send it only to yourself or your team.",
+  text:`Audit: ${name}\nTo open it, go to ${base} , choose "Open a shared audit" and paste all of this message.\n\n${enc(cur)}`});
+}
+function openShared(){
+ openDlg(`<h2 id="dlg-h">Open a shared audit</h2><p class="note">Paste the whole message or code someone shared with you.</p>
+  <label>Shared audit<textarea id="mv-in" spellcheck="false" autocomplete="off"></textarea></label>
+  <div class="opts"><button class="go" id="mv-load">Open audit</button></div><p class="note" id="mv-msg" role="status"></p>`);
+ $('mv-in').focus();
+}
 function importAudit(){
  const m=$('mv-msg');let a;
- try{a=clean(dec($('mv-in').value))}catch(e){m.textContent="That isn't a complete audit code. Copy it again on the other device and paste all of it.";return}
- const old=all[a.id];let note='Audit loaded.';
- if(old&&old.updated>a.updated){a.id=uid();a.biz.name=(a.biz.name||'Untitled audit')+' (moved copy)';note='This device had a newer version, so the code was loaded as a separate copy.'}
- else if(old)note='Audit loaded. It replaced the older copy on this device.';
- all[a.id]=a;load(a);save();$('mv-in').value='';m.textContent=note;
+ try{a=clean(dec($('mv-in').value))}catch(e){m.textContent="That isn't a complete shared audit. Copy all of it again and paste it here.";return}
+ const old=S.get(a.id);let note='Audit opened.';
+ if(old&&old.updated>a.updated){a.id=uid();a.biz.name=(a.biz.name||'Untitled audit')+' (shared copy)';note='You had a newer version, so this opened as a separate copy.'}
+ else if(old)note='Audit opened. It replaced your older copy.';
+ load(a);S.put(a);dlg.close();toast(note);
 }
-function copy(text,out){navigator.clipboard.writeText(text).then(()=>{$(out).textContent='Copied'},()=>{$(out).textContent='Copy blocked: select the text and copy it'})}
+const closeMenu=()=>{document.body.classList.remove('menu');$('menu').setAttribute('aria-expanded','false')};
 
-document.addEventListener('click',e=>{
- const t=e.target.closest('button');if(!t)return;
- if(t.dataset.tab){cur.view=t.dataset.tab;save();render();scrollTo({top:0});return}
- if(t.dataset.flag){const s=ps(t.dataset.flag);s.on=!s.on;save();const el=$('pat-'+t.dataset.flag);el.outerHTML=card(byId[t.dataset.flag]);renderTabs();return}
+/* ---------- events ---------- */
+document.addEventListener('click',async e=>{
+ const t=e.target.closest('button,a');if(!t)return;
+ if(t.id==='scrim'){closeMenu();return}
+ if(t.dataset.step){const s=STEPS.find(x=>x.k===t.dataset.step);go(s.k==='audit'&&/^l\d$/.test(cur.view)?cur.view:s.v);return}
+ if(t.dataset.lane){go('l'+t.dataset.lane);return}
+ if(t.dataset.open){const a=S.get(t.dataset.open);if(a)load(a);return}
+ if(t.dataset.flag){const s=ps(t.dataset.flag);s.on=!s.on;save();$('pat-'+t.dataset.flag).outerHTML=card(byId[t.dataset.flag]);renderSteps();renderLaneCounts();return}
  if(t.dataset.pain){const s=ps(t.dataset.pain);s.pain=Number(t.dataset.n);save();for(const b of document.querySelectorAll(`[data-pain="${t.dataset.pain}"]`))b.setAttribute('aria-pressed',b===t);return}
  if(t.dataset.mv){const r=ranked(),i=r.indexOf(t.dataset.mv),j=i+Number(t.dataset.d);if(j<0||j>=r.length)return;[r[i],r[j]]=[r[j],r[i]];cur.order=r;save();render();return}
- if(t.id==='copy-rb'){copy(ranked().map((id,i)=>`${i+1}. ${sayThis(byId[id]).t}`).join('\n'),'cp-rb');return}
- if(t.id==='copy-brief'){copy(brief(),'cp-brief');return}
- if(t.id==='move-btn'){const s=$('move'),open=s.hidden;s.hidden=!open;t.setAttribute('aria-expanded',open);if(open){$('mv-out').hidden=true;$('mv-cp').textContent='';$('mv-msg').textContent='';$('mv-copy').focus()}return}
- if(t.id==='mv-close'){$('move').hidden=true;$('move-btn').setAttribute('aria-expanded','false');$('move-btn').focus();return}
- if(t.id==='mv-copy'){const code=enc(cur),o=$('mv-out');o.value=code;o.hidden=false;navigator.clipboard.writeText(code).then(()=>{$('mv-cp').textContent=`Copied "${cur.biz.name||'Untitled audit'}". Paste it on the other device.`},()=>{$('mv-cp').textContent='Copy was blocked. Select the code below and copy it.';o.focus();o.select()});return}
+ if(t.dataset.sh){shareAct(t.dataset.sh);return}
+ if(t.id==='share-rb'){share({title:'Share the readback',subject:`Readback: ${cur.biz.name||'audit'}`,text:ranked().map((id,i)=>`${i+1}. ${sayThis(byId[id]).t}`).join('\n')+'\n\nEvery amount is an estimate built from your own numbers.'});return}
+ if(t.id==='share-brief'){share({title:'Share the pod brief',subject:`Pod brief: ${cur.biz.name||'audit'}`,note:'Send it to the pod with both call recordings.',text:brief()});return}
+ if(t.id==='share-audit'){shareAudit();return}
+ if(t.id==='open-shared'){closeMenu();openShared();return}
  if(t.id==='mv-load'){importAudit();return}
- if(t.id==='new'){load(blank());save();return}
- if(t.id==='sample'){load(sampleAudit());save();return}
+ if(t.id==='open-present'){clearTimeout(timer);S.put(cur);return}
+ if(t.id==='new'){const a=blank();load(a);S.put(a);$('b-name').focus();return}
+ if(t.id==='sample'){const a=sampleAudit();load(a);S.put(a);return}
+ if(t.id==='del'){
+  if(!confirm(`Delete "${cur.biz.name||'Untitled audit'}"? This removes it from this device${S.me?' and your account':''}. It can't be undone.`))return;
+  clearTimeout(timer);await S.remove(cur.id);const next=S.list()[0];if(next)load(next);else{const a=blank();load(a)}renderList();return}
+ if(t.id==='signout'){clearTimeout(timer);S.put(cur);S.signOut();return}
+ if(t.id==='menu'){const open=!document.body.classList.contains('menu');document.body.classList.toggle('menu',open);t.setAttribute('aria-expanded',open);return}
 });
+$('scrim').onclick=closeMenu;
+function renderLaneCounts(){for(const b of document.querySelectorAll('[data-lane][aria-current]')){const s=b.querySelector('small');if(s)s.textContent=count(Number(b.dataset.lane))}}
 document.addEventListener('input',e=>{
  const t=e.target,d=t.dataset;
- if(d.b){cur.biz[d.b]=t.value;save();if(d.b==='name')renderPick();return}
+ if(t.id==='find'){renderList();return}
+ if(d.b){cur.biz[d.b]=t.value;save();if(d.b==='name'||d.b==='industry')renderList();return}
  if(d.p){const s=ps(d.p);if(d.k==='w')s.w=t.value;else s.v[d.k]=t.value;save();const line=sayThis(byId[d.p]),el=$('line-'+d.p);el.textContent=line.t;el.classList.toggle('miss',line.miss);return}
  if(d.wand){cur.wand[Number(d.wand)]=t.value;save();return}
  if(d.r){cur.rec[d.r]=t.value;save();$('brief').textContent=brief();return}
 });
 document.addEventListener('change',e=>{
  const t=e.target;
- if(t.id==='pick'){load(all[t.value]);return}
- if(t.dataset.chk){cur.chk=cur.chk||{};cur.chk[t.dataset.chk]=t.checked;save();$('brief').textContent=brief();$('chk-n').textContent=`${chkDone()} of ${CHK.length} done`;return}
- if(t.dataset.ok){cur.ok[t.dataset.ok]=t.checked;save();const r=ranked(),old=document.querySelector('.door');if(old)old.outerHTML=door(r);return}
+ if(t.dataset.chk){cur.chk[t.dataset.chk]=t.checked;save();$('brief').textContent=brief();$('chk-n').textContent=`${chkDone()} of ${CHK.length} done`;renderSteps();return}
+ if(t.dataset.ok){cur.ok[t.dataset.ok]=t.checked;save();renderSteps();return}
+ if(t.dataset.lead){const r=ranked().filter(id=>id!==t.dataset.lead);cur.order=[t.dataset.lead,...r];save();render();return}
 });
+addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu()});
+addEventListener('pagehide',()=>{if(timer){clearTimeout(timer);S.put(cur)}});
 
 function sampleAudit(){
  const a=blank();
@@ -489,11 +817,12 @@ function sampleAudit(){
  return a;
 }
 
+renderAcct();
 {
- const list=Object.values(all).sort((x,y)=>y.updated-x.updated);
- load(list[0]||sampleAudit());
+ const list=S.list(),c=S.get(S.current());
+ const a=c||list[0];
+ if(a)load(a);else{const s=sampleAudit();load(s);S.put(s)}
 }
-
 });
 </script>
 </body>

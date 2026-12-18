@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign in</title>
+<meta name="description" content="Sign in to the seller toolkit with your email. We email you a one-time sign-in link. Members only.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f8f3fa,#120c15);--ink:light-dark(#17121a,#f3eef5);--card:light-dark(#fff,#1e1524);--line:light-dark(#e7dfeb,#33273a);--mute:light-dark(#5d5464,#b2a7b9);--brand:#b02bd6;--warn:light-dark(#9a5b00,#f0b45a)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;padding:24px 16px}
+main{width:100%;max-width:440px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:28px 26px}
+h1{font:700 26px/1.15 "Inter Tight",Inter,system-ui,sans-serif;margin:0 0 6px}
+p{margin:10px 0 0}.note{font-size:14px;color:var(--mute)}
+label{display:block;font-size:14px;font-weight:600;color:var(--mute);margin-top:18px}
+input{display:block;width:100%;margin-top:6px;min-height:48px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit}
+button,.btn{display:inline-flex;align-items:center;justify-content:center;width:100%;min-height:48px;margin-top:14px;padding:10px 16px;border-radius:10px;border:1px solid var(--brand);background:var(--brand);color:#fff;font:600 16px Inter,system-ui,sans-serif;cursor:pointer;text-decoration:none}
+button.plain,.btn.plain{background:transparent;color:var(--ink);border-color:var(--line)}
+button:disabled{opacity:.6;cursor:wait}
+:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.err{color:var(--warn);font-size:14px;min-height:1.5em}
+.dev{word-break:break-all;font-size:13px;padding:10px;border:1px dashed var(--line);border-radius:10px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+ <section id="s-form">
+  <h1>Sign in</h1>
+  <p class="note">Enter the email you joined the program with. We'll email you a sign-in link. No password needed.</p>
+  <form id="f" novalidate>
+   <label for="email">Email</label>
+   <input id="email" type="email" autocomplete="email" inputmode="email" required>
+   <p class="err" id="err" role="alert"></p>
+   <button id="send" type="submit">Email me a sign-in link</button>
+  </form>
+  <p class="note">Your audits save to your account, so they open on any device you sign in on. Your coaches can see them to help you prepare.</p>
+ </section>
+
+ <section id="s-sent" hidden>
+  <h1>Check your email</h1>
+  <p>We sent a sign-in link to <b id="sent-to"></b>.</p>
+  <p class="note">It works once, for 15 minutes. Open it in this browser. Nothing there? Check your spam folder, then try again.</p>
+  <p class="dev" id="dev" hidden></p>
+  <button class="plain" data-back>Use a different email</button>
+ </section>
+
+ <section id="s-nomember" hidden>
+  <h1>You're not on the member list</h1>
+  <p><b id="nm-email"></b> isn't on the list for this toolkit. It's for members of the program.</p>
+  <p class="note">Already a member? Sign in with the email you joined with, or ask your coach to add this one.</p>
+  <a class="btn" id="program" hidden target="_blank" rel="noopener">See the program</a>
+  <button class="plain" data-back>Try another email</button>
+ </section>
+
+ <section id="s-in" hidden>
+  <h1>You're signed in</h1>
+  <p>Signed in as <b id="in-as"></b>.</p>
+  <a class="btn" href="/">Open the call companion</a>
+  <button class="plain" id="out">Sign out</button>
+ </section>
+
+ <section id="s-off" hidden>
+  <h1>Sign-in isn't on yet</h1>
+  <p id="off-msg">You can use the toolkit without signing in. Your audits save in this browser.</p>
+  <a class="btn" href="/" id="off-go">Open the call companion</a>
+ </section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const show=s=>{for(const el of document.querySelectorAll('main>section'))el.hidden=el.id!=='s-'+s};
+const next=new URLSearchParams(location.search).get('next')||'/';
+let cfg={};
+(async()=>{
+ try{const r=await fetch('/api/me',{cache:'no-store'});const j=await r.json();cfg=j.config||{};
+  if(!cfg.accounts){if(cfg.authRequired){$('off-msg').textContent='Sign-in is being set up. Ask your coach when it will be ready.';$('off-go').hidden=true}show('off');return}
+  if(j.user){$('in-as').textContent=j.user.email;show('in');return}
+ }catch(e){show('off');return}
+ show('form');$('email').focus();
+})();
+$('f').onsubmit=async e=>{
+ e.preventDefault();const email=$('email').value.trim();$('err').textContent='';
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){$('err').textContent='Enter a full email address, like name@company.com.';return}
+ $('send').disabled=true;$('send').textContent='Sending…';
+ try{
+  const r=await fetch('/api/auth/start',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email,next})});const j=await r.json();
+  if(j.status==='sent'){$('sent-to').textContent=email;if(j.devLink){const d=$('dev');d.hidden=false;d.innerHTML='';d.append('Local test mode, so no email was sent. ',Object.assign(document.createElement('a'),{href:j.devLink,textContent:'Open the sign-in link'}))}show('sent')}
+  else if(j.status==='not_member'){$('nm-email').textContent=email;if(j.programUrl){$('program').href=j.programUrl;$('program').hidden=false}show('nomember')}
+  else if(j.status==='slow')$('err').textContent='Too many tries. Wait 15 minutes, then try again.';
+  else if(j.status==='off')show('off');
+  else $('err').textContent="We couldn't send the email just now. Try again in a minute.";
+ }catch(e){$('err').textContent='No connection. Check your internet and try again.'}
+ $('send').disabled=false;$('send').textContent='Email me a sign-in link';
+};
+for(const b of document.querySelectorAll('[data-back]'))b.onclick=()=>{show('form');$('email').select()};
+$('out').onclick=async()=>{await fetch('/api/auth/logout',{method:'POST',headers:{'content-type':'application/json'},body:'{}'});location.reload()};
+</script>
+</body>
+</html>

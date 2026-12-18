@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin: members and audits</title>
+<meta name="description" content="Admin view for the coaching team: add and remove members who can sign in, and review each student's discovery call audits (problems flagged, what the owner agreed, first fix, pricing and handoff progress).">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#120c15);--ink:light-dark(#17121a,#f3eef5);--soft:light-dark(#f8f3fa,#1b1320);--card:light-dark(#fff,#1e1524);--line:light-dark(#e7dfeb,#33273a);--mute:light-dark(#5d5464,#b2a7b9);--brand:#b02bd6;--deep:#2a0d33;--tint:light-dark(#f6e8fb,#2c1536);--ok:light-dark(#137a3f,#5fd38d);--warn:light-dark(#9a5b00,#f0b45a)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif}
+h1,h2,h3{font-family:"Inter Tight",Inter,system-ui,sans-serif;line-height:1.15;margin:0}
+h2{font-size:22px}h3{font-size:17px}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{min-height:40px;padding:6px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600}
+button.go{background:var(--brand);border-color:var(--brand);color:#fff}
+button.sm{min-height:34px;padding:3px 10px;font-size:14px}
+input,select,textarea{min-height:42px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);width:100%}
+label{display:block;font-size:14px;font-weight:600;color:var(--mute)}
+label>input,label>select,label>textarea{margin-top:4px;color:var(--ink);font-weight:400}
+:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.top{background:var(--deep);color:#f6eef9;padding:16px 0}
+.top .wrap{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.top h1{color:#fff;font-size:24px}.top a{color:#fff;font-weight:600}
+.wrap{max-width:1180px;margin:0 auto;padding-inline:max(16px,3vw)}
+main{padding:22px 0 64px;display:grid;gap:28px}
+.cols{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:960px){.cols{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}}
+.panel{border:1px solid var(--line);border-radius:14px;padding:16px 18px;background:var(--card)}
+.note{font-size:13px;color:var(--mute)}
+.add{display:grid;gap:10px;margin-top:12px}
+.add .row{display:flex;gap:8px;align-items:end;flex-wrap:wrap}
+.add .row label{flex:1 1 160px}
+table{width:100%;border-collapse:collapse;font-size:14.5px;margin-top:12px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12.5px;color:var(--mute);font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+td.e{word-break:break-all}
+tr.off td{color:var(--mute)}
+tr[aria-selected=true] td{background:var(--tint)}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;border:1px solid var(--line);color:var(--mute)}
+.tag.a{border-color:var(--brand);color:var(--brand)}
+.acts{display:flex;gap:6px;flex-wrap:wrap}
+.au{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-top:12px}
+.au header{display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap}
+.au .meta{font-size:13px;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{font-size:13px;padding:2px 10px;border-radius:99px;background:var(--soft);border:1px solid var(--line)}
+.chip.y{border-color:var(--ok);color:var(--ok)}
+.prog{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:10px}
+.prog span{font-size:12px;text-align:center;padding:3px 0;border-radius:6px;background:var(--soft);color:var(--mute)}
+.prog span.y{background:var(--ok);color:#fff}
+details{margin-top:10px}summary{cursor:pointer;font-weight:600;font-size:14px}
+details ol{margin:8px 0 0;padding-left:20px;display:grid;gap:8px;font-size:14.5px}
+details .w{color:var(--mute)}
+.msg{font-size:14px;min-height:1.4em}.msg.bad{color:var(--warn)}.msg.ok{color:var(--ok)}
+.empty{padding:20px;border:1px dashed var(--line);border-radius:12px;color:var(--mute)}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><h1>Admin</h1><div><a href="/">Call companion</a></div></div></header>
+<main class="wrap">
+ <div class="cols">
+  <section class="panel" aria-labelledby="m-h">
+   <h2 id="m-h">Members</h2>
+   <p class="note">Only these emails can sign in. Remove someone and they're signed out everywhere. Their audits are kept.</p>
+   <form class="add" id="add">
+    <label>Add members (one email per line, or separated by commas)<textarea id="emails" rows="3" autocomplete="off" spellcheck="false"></textarea></label>
+    <div class="row"><label>Role<select id="role"><option value="student">Student</option><option value="admin">Admin (coaching team)</option></select></label><button class="go" type="submit">Add</button></div>
+    <p class="msg" id="add-msg" role="status"></p>
+   </form>
+   <input id="find" type="search" placeholder="Find a member" aria-label="Find a member" style="margin-top:8px">
+   <table><thead><tr><th>Email</th><th>Audits</th><th>Last active</th><th></th></tr></thead><tbody id="rows"></tbody></table>
+  </section>
+  <section class="panel" aria-labelledby="a-h" aria-live="polite">
+   <h2 id="a-h">Audits</h2>
+   <div id="audits"><p class="empty">Pick a member to see their audits.</p></div>
+  </section>
+ </div>
+</main>
+<script src="patterns.js"></script>
+<script>
+const {lanes:L,patterns:P}=window.HZ,byId=Object.fromEntries(P.map(p=>[p.id,p]));
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const when=t=>{if(!t)return '-';const d=new Date(t),days=Math.floor((Date.now()-d)/864e5);return days<1?'Today':days<2?'Yesterday':days<30?`${days} days ago`:d.toLocaleDateString()};
+async function api(path,opt={}){const r=await fetch(path,{...opt,headers:{'content-type':'application/json'}});const j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(j.error||('HTTP '+r.status)),{status:r.status});return j}
+let members=[],picked=null;
+
+async function loadMembers(){
+ try{members=await api('/api/admin/members')}catch(e){if(e.status===401)location.href='/signin?next=/admin';$('rows').innerHTML=`<tr><td colspan="4">${esc(e.message)}</td></tr>`;return}
+ rows();
+}
+function rows(){
+ const q=$('find').value.trim().toLowerCase(),list=members.filter(m=>!q||m.email.includes(q));
+ $('rows').innerHTML=list.map(m=>`<tr class="${m.active?'':'off'}" aria-selected="${m.email===picked}">
+  <td class="e">${esc(m.email)} ${m.role==='admin'?'<span class="tag a">admin</span>':''}${m.active?'':' <span class="tag">removed</span>'}</td>
+  <td>${m.audits||0}${m.last_audit?`<div class="note">${when(m.last_audit)}</div>`:''}</td>
+  <td>${when(m.last_seen)}</td>
+  <td><div class="acts"><button class="sm" data-view="${esc(m.email)}">Audits</button>${m.fixed?'':m.active?`<button class="sm" data-act="off" data-email="${esc(m.email)}">Remove</button>`:`<button class="sm" data-act="on" data-email="${esc(m.email)}">Restore</button>`}</div></td></tr>`).join('')||'<tr><td colspan="4" class="note">No members yet.</td></tr>';
+}
+const ranked=a=>{const f=P.filter(p=>a.p?.[p.id]?.on).map(p=>p.id),o=(a.order||[]).filter(id=>f.includes(id));return [...o,...f.filter(id=>!o.includes(id)).sort((x,y)=>(a.p[y].pain||0)-(a.p[x].pain||0))]};
+function auditCard(a){
+ const r=ranked(a),ok=r.filter(id=>a.ok?.[id]),lead=ok[0]||r[0],chk=Object.values(a.chk||{}).filter(Boolean).length;
+ const o=a.offer?.opt||{},priced=Object.values(o).some(x=>x.on&&(x.amt||x.pct||x.setup));
+ const opts=[o.flat?.on&&o.flat.amt&&`90 days $${o.flat.amt}`,o.value?.on&&o.value.pct&&`Value share ${o.value.pct}%`,o.share?.on&&(o.share.setup||o.share.pct)&&`Setup $${o.share.setup||'?'} + ${o.share.pct||'?'}%`,o.single?.on&&o.single.amt&&`One fix $${o.single.amt}`].filter(Boolean);
+ const steps=[['Audit',r.length>0],['Readback',ok.length>0],['First fix',ok.length>0],['Call 2',priced],['Handoff',chk>=9]];
+ return `<article class="au"><header><div><h3>${esc(a.biz?.name||'Untitled audit')}</h3><div class="meta">${esc([a.biz?.industry,a.biz?.size].filter(Boolean).join(' · '))}</div></div><div class="meta">Started ${esc(new Date(a.created).toLocaleDateString())} · updated ${esc(when(a.updated))}</div></header>
+  <div class="prog">${steps.map(([n,y])=>`<span class="${y?'y':''}">${n}</span>`).join('')}</div>
+  <div class="chips">${r.map(id=>`<span class="chip${a.ok?.[id]?' y':''}">${esc(byId[id].n)}${a.ok?.[id]?' ✓':''}</span>`).join('')||'<span class="note">No problems flagged yet.</span>'}</div>
+  <p class="note" style="margin:10px 0 0">First fix: <b>${lead?esc(byId[lead].n):'-'}</b> · Pricing: ${opts.length?esc(opts.join(', ')):'not set'} · Checklist ${chk} of 9</p>
+  ${r.length?`<details><summary>Owner's words and numbers</summary><ol>${r.map(id=>{const p=byId[id],s=a.p[id]||{};return `<li><b>${esc(p.n)}</b> <span class="note">(${esc(L[p.l].n)}, hurts ${esc(s.pain||'?')} of 5)</span><div class="w">"${esc(s.w||'-')}"</div><div class="note">${p.in.map(([k,l])=>`${esc(l)}: ${esc(s.v?.[k]??'-')}`).join(' · ')}</div></li>`}).join('')}</ol>
+   ${(a.wand||[]).some(w=>w&&w.trim())?`<p class="note" style="margin-top:8px">Magic wand: ${esc(a.wand.map((w,i)=>w&&w.trim()?`${L[i].n}: ${w.trim()}`:'').filter(Boolean).join(' · '))}</p>`:''}</details>`:''}
+ </article>`;
+}
+async function view(email){
+ picked=email;rows();$('audits').innerHTML='<p class="note">Loading…</p>';
+ try{const list=await api('/api/admin/audits?email='+encodeURIComponent(email));
+  $('audits').innerHTML=`<p class="note">${esc(email)} · ${list.length} audit${list.length===1?'':'s'}</p>`+(list.length?list.map(x=>{try{return auditCard(x.data)}catch(e){return `<article class="au"><p class="note">One audit couldn't be shown (${esc(x.id)}).</p></article>`}}).join(''):'<p class="empty">No audits synced yet. Audits appear here once the student signs in and saves.</p>');
+ }catch(e){$('audits').innerHTML=`<p class="msg bad">${esc(e.message)}</p>`}
+}
+$('add').onsubmit=async e=>{
+ e.preventDefault();const m=$('add-msg');m.className='msg';m.textContent='Adding…';
+ try{const j=await api('/api/admin/members',{method:'POST',body:JSON.stringify({emails:$('emails').value,role:$('role').value})});
+  m.className='msg ok';m.textContent=`Added ${j.added}.`+(j.bad.length?` Not emails, so skipped: ${j.bad.join(', ')}`:'');if(j.added)$('emails').value='';loadMembers();
+ }catch(err){m.className='msg bad';m.textContent=err.message}
+};
+document.addEventListener('click',async e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.view){view(b.dataset.view);return}
+ if(b.dataset.act){
+  const on=b.dataset.act==='on',email=b.dataset.email;
+  if(!on&&!confirm(`Remove ${email}? They will be signed out and can't sign in again until you restore them. Their audits are kept.`))return;
+  try{await api('/api/admin/member',{method:'POST',body:JSON.stringify({email,active:on})});loadMembers()}catch(err){alert(err.message)}
+ }
+});
+$('find').oninput=rows;
+loadMembers();
+</script>
+</body>
+</html>

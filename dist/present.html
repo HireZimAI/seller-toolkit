@@ -167,8 +167,128 @@ body.present #go{display:none}
 <script>
 window.hzLoad=run=>{let n=0;
  const fail=()=>document.body.insertAdjacentHTML('afterbegin','<p role="alert" style="margin:0;padding:12px 16px;background:#7a1f1f;color:#fff;font:16px/1.4 system-ui,sans-serif">The pattern file did not load, so this page cannot start. Reload the page. If it keeps happening, open the call companion from its main link and come back from there.</p>');
- const go=()=>{if(window.HZ)return run();if(++n>3)return fail();const s=document.createElement('script');s.src='patterns.js';s.onload=go;s.onerror=()=>setTimeout(go,500*n);document.head.appendChild(s)};
+ const go=()=>{if(window.HZ&&window.HZStore)return run();if(++n>3)return fail();for(const f of ['patterns.js','store.js']){if(f==='patterns.js'&&window.HZ||f==='store.js'&&window.HZStore)continue;const s=document.createElement('script');s.src=f;s.onload=go;s.onerror=()=>setTimeout(go,500*n);document.head.appendChild(s)}};
  go()};
+</script>
+<script>
+// Audit storage shared by the companion and the presentation.
+// Signed out (or on a host with no server, such as Go High Level): audits stay in this browser.
+// Signed in: audits are kept in this browser and synced to the member's account, so they open on any device.
+(function () {
+  const ANON = 'hz-call-companion-v1', CUR = 'hz-present-current';
+  let me = null, cfg = {accounts: false, authRequired: false, programUrl: ''}, key = ANON;
+  const timers = {}, subs = [];
+  let state = 'local', dirty = new Set();
+
+  const read = k => { try { return JSON.parse(localStorage.getItem(k) || '{}') || {} } catch (e) { return {} } };
+  const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true } catch (e) { return false } };
+  const emit = (s, extra) => { state = s; for (const f of subs) f(s, extra) };
+
+  async function api(path, opt = {}) {
+    const r = await fetch(path, {credentials: 'same-origin', ...opt, headers: {'content-type': 'application/json', ...(opt.headers || {})}});
+    if (!r.ok) throw Object.assign(new Error('HTTP ' + r.status), {status: r.status});
+    return r.status === 204 ? null : r.json();
+  }
+
+  async function init() {
+    try {
+      const r = await fetch('/api/me', {credentials: 'same-origin', cache: 'no-store'});
+      if (r.ok && (r.headers.get('content-type') || '').includes('json')) { const j = await r.json(); cfg = {...cfg, ...(j.config || {})}; me = j.user || null }
+    } catch (e) { /* no server: this browser only */ }
+    if (cfg.authRequired && !me) {
+      location.href = '/signin?next=' + encodeURIComponent(location.pathname + location.search);
+      return new Promise(() => {});
+    }
+    if (me) {
+      key = 'hz-audits:' + me.email;
+      await migrate();
+      await sync();
+      addEventListener('online', flush);
+      setInterval(() => { if (dirty.size) flush() }, 30000);
+    } else emit('local');
+    addEventListener('storage', e => { if (e.key === key) emit(state, {external: true}) });
+    return {me, cfg};
+  }
+
+  // First sign-in on a device: audits made while signed out move into the account.
+  async function migrate() {
+    const anon = read(ANON), ids = Object.keys(anon);
+    if (!ids.length) return;
+    const mine = read(key);
+    for (const id of ids) if (!mine[id] || (anon[id].updated || 0) > (mine[id].updated || 0)) mine[id] = anon[id];
+    write(key, mine);
+    try { localStorage.removeItem(ANON) } catch (e) {}
+    for (const id of ids) dirty.add(id);
+    emit('saving', {moved: ids.length});
+  }
+
+  async function sync() {
+    let rows;
+    try { rows = await api('/api/audits') } catch (e) { emit(e.status === 401 ? 'signedout' : 'offline'); return }
+    const mine = read(key), server = {};
+    for (const r of rows) {
+      server[r.id] = r;
+      const l = mine[r.id];
+      if (r.deleted) { if (l && (l.updated || 0) <= r.updated) delete mine[r.id] }
+      else if (!l || r.updated > (l.updated || 0)) mine[r.id] = r.data;
+    }
+    for (const [id, a] of Object.entries(mine)) if (!server[id] || (a.updated || 0) > server[id].updated) dirty.add(id);
+    write(key, mine);
+    if (dirty.size) await flush(); else emit('synced');
+  }
+
+  async function flush() {
+    if (!me) return;
+    emit('saving');
+    const mine = read(key);
+    for (const id of [...dirty]) {
+      const a = mine[id];
+      try {
+        if (a) await api('/api/audits/' + encodeURIComponent(id), {method: 'PUT', body: JSON.stringify({updated: a.updated || Date.now(), data: a})});
+        dirty.delete(id);
+      } catch (e) {
+        if (e.status === 401) return emit('signedout');
+        if (e.status === 413 || e.status === 400) { dirty.delete(id); return emit('rejected') }
+        return emit('offline');
+      }
+    }
+    emit('synced');
+  }
+
+  const HZStore = {
+    init,
+    get me() { return me }, get config() { return cfg }, get state() { return state },
+    on(f) { subs.push(f) },
+    all() { return read(key) },
+    get(id) { return read(key)[id] || null },
+    list() { return Object.values(read(key)).sort((a, b) => (b.updated || 0) - (a.updated || 0)) },
+    current() { try { return localStorage.getItem(CUR) } catch (e) { return null } },
+    setCurrent(id) { try { localStorage.setItem(CUR, id) } catch (e) {} },
+    // Saves one audit. Other audits on the device are re-read first, so two open tabs don't overwrite each other.
+    put(a) {
+      const mine = read(key); mine[a.id] = a;
+      const ok = write(key, mine);
+      this.setCurrent(a.id);
+      if (!me) { emit(ok ? 'local' : 'full'); return }
+      dirty.add(a.id);
+      clearTimeout(timers.put); timers.put = setTimeout(flush, 800);
+      emit('pending');
+    },
+    async remove(id) {
+      const mine = read(key); delete mine[id]; write(key, mine); dirty.delete(id);
+      if (me) { try { await api('/api/audits/' + encodeURIComponent(id), {method: 'DELETE', body: JSON.stringify({updated: Date.now()})}) } catch (e) { emit('offline') } }
+    },
+    async signOut() {
+      if (dirty.size) await flush();
+      try { await api('/api/auth/logout', {method: 'POST', body: '{}'}) } catch (e) {}
+      // Remove this member's copies from a possibly shared computer. They stay in the account.
+      try { localStorage.removeItem(key); localStorage.removeItem(CUR) } catch (e) {}
+      location.href = '/signin';
+    }
+  };
+  window.HZStore = HZStore;
+})();
+
 </script>
 <script>
 // The one source of truth for the discovery-call patterns.
@@ -317,17 +437,17 @@ window.HZ = (() => {
 
 </script>
 <script>
-hzLoad(()=>{
+hzLoad(async()=>{
+const S=window.HZStore;
+await S.init();
 const {patterns:P}=window.HZ;
 const byId=Object.fromEntries(P.map(p=>[p.id,p]));
-const KEY='hz-call-companion-v1',CUR='hz-present-current';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const fmt=n=>n?'$'+Number(n).toLocaleString('en-US'):'';
 
-let all={},cur=null,at=0,slides=[],run=0;
-try{all=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){all={}}
+let cur=null,at=0,slides=[],run=0,timer=null;
 
 const OPTS=[
  {k:'flat',n:'90-day implementation',f:[['amt','Price ($)','7500']],d:'One price for the first 90 days of work on the problems above.'},
@@ -356,10 +476,12 @@ const owner=()=>(cur.biz?.contact||'').replace(/\s*\(.*\)$/,'').trim();
 
 /* ---------- saving (same record as the companion) ---------- */
 function save(){
- cur.updated=Date.now();all[cur.id]=cur;
- try{localStorage.setItem(KEY,JSON.stringify(all));localStorage.setItem(CUR,cur.id)}catch(e){}
- // Saves in this browser only. To add accounts, send `cur` to your server here.
+ cur.updated=Date.now();
+ clearTimeout(timer);timer=setTimeout(()=>{timer=null;S.put(cur)},400);
 }
+addEventListener('pagehide',()=>{if(timer){clearTimeout(timer);S.put(cur)}});
+// The companion saved in another tab: take its changes, keep the pricing set here.
+S.on((s,x)=>{if(!x?.external||!cur)return;const a=S.get(cur.id);if(a&&a.updated>cur.updated){const off=cur.offer;cur={...a,offer:off};panel();draw()}});
 
 /* ---------- demos: generic, illustrative, labelled as such ---------- */
 const D={};
@@ -449,7 +571,7 @@ function go(d){const n=at+d;if(n<0||n>=slides.length)return;at=n;run++;nav();if(
 
 /* ---------- student panel ---------- */
 function panel(){
- const list=Object.values(all).sort((a,b)=>b.updated-a.updated);
+ const list=S.list();if(!list.some(a=>a.id===cur.id))list.unshift(cur);
  $('pick').innerHTML=list.map(a=>`<option value="${esc(a.id)}"${a.id===cur.id?' selected':''}>${esc(a.biz?.name||'Untitled audit')} · ${esc(new Date(a.created).toLocaleDateString())}</option>`).join('');
  $('seller').value=cur.offer.seller;$('word').value=cur.offer.word;
  const r=ranked(),s=shown();
@@ -466,14 +588,14 @@ function warn(){const w=[],s=shown();
  if(noPrice.length)w.push(`Add a number for: ${noPrice.join(', ')}.`);
  if(/practice:/i.test(cur.biz?.name||''))w.push('This is the practice audit. Pick a real audit before a live call.');
  $('warn').textContent=w.join(' ');}
-function load(a){cur=a;cur.offer=Object.assign(blankOffer(),cur.offer||{});for(const x of OPTS)cur.offer.opt[x.k]=Object.assign(blankOffer().opt[x.k],cur.offer.opt[x.k]||{});at=0;panel();draw();try{localStorage.setItem(CUR,cur.id)}catch(e){}}
+function load(a){cur=a;cur.offer=Object.assign(blankOffer(),cur.offer||{});for(const x of OPTS)cur.offer.opt[x.k]=Object.assign(blankOffer().opt[x.k],cur.offer.opt[x.k]||{});at=0;panel();draw();S.setCurrent(cur.id)}
 
 document.addEventListener('input',e=>{const t=e.target,d=t.dataset;
  if(t.id==='seller'||t.id==='word'){cur.offer[t.id]=t.value;save();draw();return}
  if(d.o){const v=d.f==='what'?t.value:t.value.replace(/[^\d.]/g,'');cur.offer.opt[d.o][d.f]=v;if(v!==t.value)t.value=v;save();draw();warn();return}
 });
 document.addEventListener('change',e=>{const t=e.target,d=t.dataset;
- if(t.id==='pick'){load(all[t.value]);return}
+ if(t.id==='pick'){const a=S.get(t.value);if(a)load(a);return}
  if(d.inc){const r=ranked(),s=new Set(shown());t.checked?s.add(d.inc):s.delete(d.inc);cur.offer.inc=Object.fromEntries(r.filter(id=>s.has(id)).map(id=>[id,true]));save();draw();warn();return}
  if(d.on){cur.offer.opt[d.on].on=t.checked;save();draw();warn();return}
 });
@@ -492,11 +614,9 @@ function sample(){return {id:'practice-present',created:Date.now(),updated:0,biz
  offer:{seller:'Northline Growth',word:'customer',inc:null,opt:{flat:{on:true,amt:'7500'},value:{on:true,pct:'15'},share:{on:false,setup:'',pct:''},single:{on:true,amt:'3000',what:'AI receptionist'}}}}}
 
 const start=()=>{
- const q=new URLSearchParams(location.search).get('a');let last=null;try{last=localStorage.getItem(CUR)}catch(e){}
- const list=Object.values(all).sort((x,y)=>y.updated-x.updated);
- const a=all[q]||all[last]||list[0];
- if(!a){all[sample().id]=sample()}
- load(a||all['practice-present']);
+ const q=new URLSearchParams(location.search).get('a');
+ const a=S.get(q)||S.get(S.current())||S.list()[0];
+ load(a||sample());
 };
 start();
 
