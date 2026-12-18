@@ -4,7 +4,7 @@ Browser tools for academy students who sell AI services and hand delivery to a p
 
 | Page | Who sees it | What it does |
 | --- | --- | --- |
-| `index.html` (`/`): Seller toolkit | The student | Home dashboard (audits, next step, recent clients); My audits; the audit page with five steps: run the mini audit, read it back, lead with one fix, present on call 2, hand off to the pod; Call coach (`#coach`, scoring not connected yet: shows a sample result); Pricing (`#pricing`) |
+| `index.html` (`/`): Seller toolkit | The student | Home dashboard (audits, next step, recent clients); My audits; the audit page with five steps: run the mini audit, read it back, lead with one fix, present on call 2, hand off to the pod; Call coach (`#coach`, scoring not connected yet: shows a sample result); Project size (`#pricing`): an approximate guide to how many of the client's projects a pod usually runs at once |
 | `present.html` (`/present`): Call-2 presentation | The client, screen-shared on call 2 | Builds a deck from the saved audit: what we heard, one fix per slide with a demo or before/after and anonymised proof, where to start, pricing options, next steps |
 | `cards.html` (`/cards`): Pattern cards | Lesson handout (not linked from the tool) | One card per problem pattern, with the questions to ask and what to show |
 | `signin.html` (`/signin`) | Members | Email sign-in link, and the not-a-member screen |
@@ -74,9 +74,13 @@ All pages must be on the same domain: the browser keeps audits per domain. Re-ru
 - Sign-in links work once, for 15 minutes. Only a hash of each link and session is stored. Sessions last 30 days in an HttpOnly cookie.
 - **Share** (audit header) copies an audit as a message to paste on another device or send to a teammate. It holds the business owner's words and numbers, so students should share it only with themselves or their team.
 
-## Pricing tool numbers
+## Project size guide
 
-In `index.html` (`PTYPES`, `POD`, `priceCalc`). Build times are planned dates from completed pod projects: AI agents about 4 weeks (long case 6), automations 3 (5), dashboards and platforms 7 (12). One project is suggested at 2 to 3 times the pod cost of a typical build; a 90-day implementation at about 1.7 to 2.2 times three months of pod cost. A full-time pod is assumed to take 65% of the part-time time. These are starting assumptions: change them as real projects finish. Students must never quote build times to clients.
+The tool gives no price and no time. It sizes each agreed problem as small, medium or large, then shows which ones a pod usually starts together. Change the numbers in `SIZES`, `PSIZE` and `PODS` in `index.html`.
+
+- Sizes count as small 1, medium 2, large 4. A part-time pod usually carries 3 points at once, about 2 projects. A full-time pod usually carries 6, about 3, often one large build with smaller ones in between.
+- These come from completed 3DX projects: past pods ran small builds, voice agents included, in about a week of build work. Most calendar time was spent waiting on the client.
+- It is a guide for the student only. The pod confirms what runs at once in the 3DX after hire. Time spent waiting on the client does not count against the pod.
 
 ## Rules the content must keep
 

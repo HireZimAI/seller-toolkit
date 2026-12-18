@@ -215,6 +215,8 @@ dialog .dfoot{display:flex;justify-content:flex-end;gap:8px}
 .seg{display:inline-flex;flex-wrap:wrap;gap:4px;padding:4px;border-radius:12px;background:var(--soft)}
 .seg button{border:0;background:transparent;min-height:36px;color:var(--mute)}
 .seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px #0002}
+.szrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.szrow .note{display:block}.seg.sm button{min-height:30px;font-size:13px;padding:0 10px}
+.szkey{display:grid;gap:8px}.szkey>div{padding:10px 12px;border-radius:10px;background:var(--soft)}.szkey .note{display:block;margin-top:2px}
 .tool{display:grid;gap:22px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
 @media(max-width:1100px){.tool{grid-template-columns:minmax(0,1fr)}}
 .mock{display:flex;gap:10px;align-items:center;padding:10px 14px;border-radius:10px;background:light-dark(#eef2ff,#1c2140);color:light-dark(#3730a3,#c7d2fe);font-size:13.5px;margin-bottom:16px}
@@ -242,7 +244,7 @@ ol.tips{margin:0;padding-left:20px;display:grid;gap:8px;font-size:14.5px}
  <a href="#audits" data-nav="audits"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>My audits</a>
  <div class="grp">Tools</div>
  <a href="#coach" data-nav="coach"><svg viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Call coach</a>
- <a href="#pricing" data-nav="pricing"><svg viewBox="0 0 24 24"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.3"/></svg>Pricing</a>
+ <a href="#pricing" data-nav="pricing"><svg viewBox="0 0 24 24"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.3"/></svg>Project size</a>
  <a href="present.html"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M12 16v4M8 20h8"/></svg>Presentation</a>
  <a href="/admin" id="nav-admin" hidden><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/></svg>Admin</a>
  <div class="me" id="me"></div>
@@ -553,43 +555,45 @@ function renderCoach(){
   </section></div>`;
 }
 
-/* ---------- pricing ---------- */
-// Typical and long build times in weeks, from completed pod projects (planned dates). For the student only: never quote them to the client.
-const PTYPES={agent:{n:'AI agent: voice, chat or SMS',wk:[4,6]},automation:{n:'Automation or integration',wk:[3,5]},platform:{n:'Dashboard or custom platform',wk:[7,12]}};
-const POD={pt:{n:'Part-time pod',h:25,m:1500},ft:{n:'Full-time pod',h:40,m:2500}};
-let pr={mode:'90',type:'agent',pod:'pt',audit:'',price:''};
-const r500=x=>Math.round(x/500)*500;
-const usd=n=>(n<0?'-$':'$')+Math.abs(Math.round(n)).toLocaleString('en-US');
-function monthlyValue(a){let t=0;for(const id of agreed(a).length?agreed(a):ranked(a)){const p=byId[id],v=a.p[id]?.v||{};if(!p.in.every(([k])=>v[k]!==undefined&&v[k]!==''))continue;const m=p.calc(Object.fromEntries(p.in.map(([k])=>[k,Number(v[k])]))).match(/\$([\d,]+) a month/);if(m)t+=Number(m[1].replace(/,/g,''))}return t}
-function priceCalc(){
- const pod=POD[pr.pod];let mt,ml,lo,hi;
- if(pr.mode==='90'){mt=3;ml=4;lo=r500(pod.m*3*1.67);hi=r500(pod.m*3*2.2)}
- else{const w=PTYPES[pr.type].wk,f=pr.pod==='ft'?.65:1;mt=Math.max(1,Math.ceil(w[0]*f/4.33));ml=Math.max(1,Math.ceil(w[1]*f/4.33));lo=r500(pod.m*mt*2);hi=r500(pod.m*mt*3)}
- return {pod,mt,ml,ct:pod.m*mt,cl:pod.m*ml,lo,hi};
+/* ---------- project size ---------- */
+// Rough sizes from completed pod projects. Approximate only: the pod confirms what runs at once in its 3DX after hire.
+// Never shown as time or price, and never promised to the client.
+const SIZES={s:{n:'Small',w:1,d:'One agent or one simple automation. Example: a voice receptionist, a follow-up sequence.'},
+ m:{n:'Medium',w:2,d:'Several steps or connected tools. Example: onboarding flow, client reporting, an agent tied into the CRM and calendar.'},
+ l:{n:'Large',w:4,d:'A custom platform, dashboard or app across several systems.'}};
+const PSIZE={calls:'s',followup:'s',dead:'s',referrals:'s',central:'l',churn:'l'};
+const PODS={pt:{n:'Part-time pod',h:25,cap:3,usual:'about 2 projects at once, mostly small and medium'},ft:{n:'Full-time pod',h:40,cap:6,usual:'about 3 projects at once, often one large build with smaller ones in between'}};
+let sz={pod:'pt',audit:'',size:{}};
+function sizeOf(a,id){return (sz.size[a.id]||{})[id]||PSIZE[id]||'m'}
+function sizePlan(a){
+ const ids=(agreed(a).length?agreed(a):ranked(a)),cap=PODS[sz.pod].cap;let used=0;const now=[],next=[];
+ for(const id of ids){const w=SIZES[sizeOf(a,id)].w;if(!now.length||used+w<=cap){now.push(id);used+=w}else next.push(id)}
+ return {ids,now,next,used,cap};
 }
 function renderPricing(){
  setNav('pricing');
- const c=priceCalc(),audits=S.list(),a=pr.audit&&S.get(pr.audit);
- const price=Number(pr.price)||c.lo,mT=price-c.ct,mL=price-c.cl,val=a?monthlyValue(a):0;
- const what=pr.mode==='90'?'90-day implementation':PTYPES[pr.type].n;
- $('page').innerHTML=`<div class="hello"><div><h1>Pricing</h1><p>Find a price that pays you well and never loses money if the build runs long.</p></div></div>
+ const audits=S.list();if(!sz.audit&&audits[0])sz.audit=audits[0].id;
+ const a=sz.audit&&S.get(sz.audit),pod=PODS[sz.pod],p=a?sizePlan(a):null;
+ const row=(id,tag)=>`<div class="szrow"><div><b>${esc(byId[id].n)}</b><span class="note">${esc(byId[id].show||'')}</span></div>
+   <div class="seg sm" role="group" aria-label="Size of ${esc(byId[id].n)}">${Object.entries(SIZES).map(([k,s])=>`<button data-sz="${id}:${k}" aria-pressed="${sizeOf(a,id)===k}">${s.n}</button>`).join('')}</div>${tag}</div>`;
+ const fill=p?Math.min(100,Math.round(p.used/p.cap*100)):0;
+ $('page').innerHTML=`<div class="hello"><div><h1>Project size</h1><p>See how big the work is and roughly how much a pod usually carries at once.</p></div></div>
  <div class="tool">
-  <section class="card pad form" aria-label="What you're pricing">
-   <div><label style="margin-bottom:6px">What are you pricing?</label><div class="seg" role="group">${[['90','90-day implementation'],['one','One project']].map(([k,n])=>`<button data-pmode="${k}" aria-pressed="${pr.mode===k}">${n}</button>`).join('')}</div></div>
-   ${pr.mode==='one'?`<label>Type of project<select id="p-type">${Object.entries(PTYPES).map(([k,t])=>`<option value="${k}"${pr.type===k?' selected':''}>${esc(t.n)}</option>`).join('')}</select></label>`:''}
-   <div><label style="margin-bottom:6px">Pod you'll hire</label><div class="seg" role="group">${Object.entries(POD).map(([k,p])=>`<button data-ppod="${k}" aria-pressed="${pr.pod===k}">${p.n} · ${p.h} h/wk · ${usd(p.m)}/mo</button>`).join('')}</div></div>
-   <label>Which client? (optional, for the value check)<select id="p-audit"><option value="">Not linked to an audit</option>${audits.map(x=>`<option value="${esc(x.id)}"${pr.audit===x.id?' selected':''}>${esc(bizName(x))}</option>`).join('')}</select></label>
-   <label>Your price ($)<input id="p-price" inputmode="numeric" value="${esc(pr.price||c.lo)}" autocomplete="off"></label>
-   <p class="note">Software and running costs (phone minutes, AI usage) are extra. Our delivery team confirms them after kickoff, so quote them as "to be confirmed".</p>
+  <section class="card pad form" aria-label="Your setup">
+   <label>Which client?<select id="p-audit">${audits.length?'':'<option value="">No audits yet</option>'}${audits.map(x=>`<option value="${esc(x.id)}"${sz.audit===x.id?' selected':''}>${esc(bizName(x))}</option>`).join('')}</select></label>
+   <div><label style="margin-bottom:6px">Pod you'll hire</label><div class="seg" role="group">${Object.entries(PODS).map(([k,x])=>`<button data-ppod="${k}" aria-pressed="${sz.pod===k}">${x.n} · ${x.h} h/wk</button>`).join('')}</div></div>
+   <div class="szkey">${Object.values(SIZES).map(s=>`<div><b>${s.n}</b><span class="note">${esc(s.d)}</span></div>`).join('')}</div>
   </section>
   <section style="display:grid;gap:16px" aria-label="Result">
-   <div class="card pad"><span class="note">Suggested price</span><div class="big">${usd(c.lo)} – ${usd(c.hi)}</div><p class="note" style="margin-top:4px">${esc(what)}, ${esc(c.pod.n.toLowerCase())}. ${pr.mode==='90'?'Coaching so far has closed 90-day work at $7,500 to $10,000.':'Two to three times what the pod costs you for a typical build.'}</p></div>
-   <div class="card kv"><div><span>Pod cost, typical build</span><b>${usd(c.ct)} <span class="note">(${c.mt} month${c.mt>1?'s':''})</span></b></div><div><span>Pod cost if it runs long</span><b>${usd(c.cl)} <span class="note">(${c.ml} months)</span></b></div>
-    <div><span>You keep, typical build</span><b class="${mT>0?'pos':'neg'}">${usd(mT)}</b></div><div><span>You keep if it runs long</span><b class="${mL>0?'pos':'neg'}">${usd(mL)}</b></div></div>
-   ${mL<=0?`<p class="warnbox" style="margin:0">At ${usd(price)} you lose money if the build runs long. Builds run long most often when the client is slow to review the work. Price from ${usd(c.cl*1.25)}.</p>`:''}
-   ${a?`<div class="card pad"><span class="note">Value check: ${esc(bizName(a))}</span>${val?`<p style="margin-top:4px">The owner's own numbers come to about <b>${usd(val)} a month</b>. At ${usd(price)} it pays for itself in <b>${Math.max(1,Math.ceil(price/val))} month${Math.ceil(price/val)>1?'s':''}</b>.</p><p class="note" style="margin-top:6px">An estimate built only from what the owner told you.</p>`:'<p style="margin-top:4px" class="muted">No dollar figures in this audit yet. Get the owner\'s numbers in step 1.</p>'}
-    <div style="margin-top:12px"><button class="pri sm" id="p-use">${ic('screen')}Use this price in the presentation</button> <span class="note" id="p-msg"></span></div></div>`:''}
-   <p class="note">Build times come from our completed projects and are for you only. Never quote time to the client: the pod plans it after you hire it.</p>
+   ${!a?'<div class="card pad muted">Start an audit first. The projects come from the problems you agreed with the owner.</div>':
+    !p.ids.length?'<div class="card pad muted">No problems flagged in this audit yet. Flag what you hear in step 1.</div>':`
+   <div class="card pad"><span class="note">Past ${esc(pod.n.toLowerCase())}s have usually carried</span><div class="big" style="font-size:22px">${esc(pod.usual)}</div>
+    <div class="bar" style="margin-top:12px" aria-label="Pod fill"><i style="width:${fill}%"></i></div>
+    <p class="note" style="margin-top:6px">${p.next.length?`The first ${p.now.length} fit together. The rest usually start as those go live.`:'These usually fit together.'}</p></div>
+   <div class="card pad"><h3 style="margin:0 0 8px">Usually start together</h3>${p.now.map(id=>row(id,'')).join('')}
+    ${p.next.length?`<h3 style="margin:16px 0 8px">Usually next, as those go live</h3>${p.next.map(id=>row(id,'')).join('')}`:''}
+    <p class="note" style="margin-top:10px">Order follows the problems the owner agreed to, in the order you set in step 2. Change a size if you know more.</p></div>`}
+   <p class="warnbox" style="margin:0">An approximate guide from what past pods have done, for you only. Don't promise the client how many projects run at once or how long they take. The pod confirms that in the 3DX plan after you hire it. Time spent waiting on the client (keys, access, reviews) doesn't count against the pod. Every project still gets done.</p>
   </section></div>`;
 }
 /* ---------- routing ---------- */
@@ -697,8 +701,8 @@ document.addEventListener('click',async e=>{
  if(d.lane){go('l'+d.lane);return}
  if(d.filter){filter=d.filter;renderAudits();return}
  if(d.ctype){coachType=d.ctype;coachDone=false;renderCoach();return}
- if(d.pmode){pr.mode=d.pmode;pr.price='';renderPricing();return}
- if(d.ppod){pr.pod=d.ppod;pr.price='';renderPricing();return}
+  if(d.ppod){sz.pod=d.ppod;renderPricing();return}
+ if(d.sz){const[id,k]=d.sz.split(':');(sz.size[sz.audit]=sz.size[sz.audit]||{})[id]=k;renderPricing();return}
  if(d.flag){const s=ps(d.flag);s.on=!s.on;save();$('pat-'+d.flag).outerHTML=pat(byId[d.flag]);renderStrip();document.querySelector(`.lanes [aria-current=true] .c`).textContent=count(byId[d.flag].l);if(s.on)$('v-'+d.flag+'-'+byId[d.flag].in[0][0])?.focus();return}
  if(d.pain){ps(d.pain).pain=+d.n;save();for(const b of document.querySelectorAll(`[data-pain="${d.pain}"]`))b.setAttribute('aria-pressed',b===t);return}
  if(d.mv){const r=ranked(),i=r.indexOf(d.mv),j=i+ +d.d;if(j<0||j>=r.length)return;[r[i],r[j]]=[r[j],r[i]];cur.order=r;save();renderView();return}
@@ -711,10 +715,6 @@ document.addEventListener('click',async e=>{
  if(id==='share-rb'){share({title:'Share the readback',subject:`Readback: ${bizName(cur)}`,text:ranked().map((x,i)=>`${i+1}. ${sayThis(byId[x]).t}`).join('\n')+'\n\nEvery amount is an estimate built from your own numbers.'});return}
  if(id==='share-brief'){share({title:'Share the pod brief',subject:`Pod brief: ${bizName(cur)}`,note:'Send it to the pod with both call recordings.',text:brief()});return}
  if(id==='c-go'){coachFile=$('c-text').value;coachDone=true;renderCoach();scrollTo(0,0);return}
- if(id==='p-use'){const a=S.get(pr.audit);if(!a)return;const c=priceCalc(),amt=String(Number(pr.price)||c.lo);
-  a.offer=a.offer||{seller:'',word:'',inc:null,opt:{flat:{on:false,amt:''},value:{on:false,pct:''},share:{on:false,setup:'',pct:''},single:{on:false,amt:'',what:''}}};
-  if(pr.mode==='90')a.offer.opt.flat={...(a.offer.opt.flat||{}),on:true,amt};else a.offer.opt.single={...(a.offer.opt.single||{}),on:true,amt,what:PTYPES[pr.type].n};
-  a.updated=Date.now();S.put(a);$('p-msg').textContent='Added to the presentation pricing.';return}
  if(id==='open-shared'){openShared();return}
  if(id==='mv-load'){importAudit();return}
  if(id==='open-present'){clearTimeout(timer);timer=null;S.put(cur);return}
@@ -726,15 +726,13 @@ $('scrim').onclick=closeMenu;
 document.addEventListener('input',e=>{
  const t=e.target,d=t.dataset;
  if(t.id==='find'){renderAudits();return}
- if(t.id==='p-price'){pr.price=t.value.replace(/[^\d]/g,'');clearTimeout(window._pt);window._pt=setTimeout(()=>{renderPricing();const f=$('p-price');f.focus();f.setSelectionRange(f.value.length,f.value.length)},500);return}
  if(d.p){const s=ps(d.p);if(d.k==='w')s.w=t.value;else s.v[d.k]=t.value;save();const line=sayThis(byId[d.p]),el=$('line-'+d.p);el.textContent=line.t;el.classList.toggle('miss',line.miss);return}
  if(d.wand){cur.wand[+d.wand]=t.value;save();return}
  if(d.r){cur.rec[d.r]=t.value;save();$('brief').textContent=brief();return}
 });
 document.addEventListener('change',e=>{
  const t=e.target,d=t.dataset;
- if(t.id==='p-type'){pr.type=t.value;pr.price='';renderPricing();return}
- if(t.id==='p-audit'){pr.audit=t.value;renderPricing();return}
+ if(t.id==='p-audit'){sz.audit=t.value;renderPricing();return}
  if(t.id==='c-file'&&t.files[0]){t.files[0].text().then(x=>{$('c-text').value=x.slice(0,400000)});return}
  if(d.chk){cur.chk[d.chk]=t.checked;save();$('brief').textContent=brief();$('chk-n').textContent=`${chkN()} of ${CHK.length}`;renderStrip();return}
  if(d.ok){cur.ok[d.ok]=t.checked;save();renderStrip();return}
