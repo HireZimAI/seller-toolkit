@@ -4,7 +4,7 @@ Browser tools for academy students who sell AI services and hand delivery to a p
 
 | Page | Who sees it | What it does |
 | --- | --- | --- |
-| `index.html` (`/`): Seller toolkit | The student | Home dashboard (audits, next step, recent clients); My audits; the audit page with five steps: run the mini audit, read it back, lead with one fix, present on call 2, hand off to the pod; Call coach (`#coach`, scoring not connected yet: shows a sample result); Project size (`#pricing`): an approximate guide to how many of the client's projects a pod usually runs at once |
+| `index.html` (`/`): Seller toolkit | The student | Home dashboard (audits, next step, recent clients); My audits; the audit page with five steps: run the mini audit, read it back, lead with one fix, present on call 2, hand off to the pod; Call coach (`#coach`, scoring not connected yet: shows a sample result); Project size (`#pricing`): an approximate guide to how many of the client's projects a pod usually gets through in a month |
 | `present.html` (`/present`): Call-2 presentation | The client, screen-shared on call 2 | Builds a deck from the saved audit: what we heard, one fix per slide with a demo or before/after and anonymised proof, where to start, pricing options, next steps |
 | `cards.html` (`/cards`): Pattern cards | Lesson handout (not linked from the tool) | One card per problem pattern, with the questions to ask and what to show |
 | `signin.html` (`/signin`) | Members | Email sign-in link, and the not-a-member screen |
@@ -76,11 +76,11 @@ All pages must be on the same domain: the browser keeps audits per domain. Re-ru
 
 ## Project size guide
 
-The tool gives no price and no time. It sizes each agreed problem as small, medium or large, then shows which ones a pod usually starts together. Change the numbers in `SIZES`, `PSIZE` and `PODS` in `index.html`.
+The tool gives no price. It sizes each agreed problem as small, medium or large and lays them out month by month. Change the numbers in `SIZES`, `PSIZE` and `PODS` in `index.html`.
 
-- Sizes count as small 1, medium 2, large 4. A part-time pod usually carries 3 points at once, about 2 projects. A full-time pod usually carries 6, about 3, often one large build with smaller ones in between.
-- These come from completed 3DX projects: past pods ran small builds, voice agents included, in about a week of build work. Most calendar time was spent waiting on the client.
-- It is a guide for the student only. The pod confirms what runs at once in the 3DX after hire. Time spent waiting on the client does not count against the pod.
+- A part-time pod usually gets through about 2 small projects a month, a full-time pod about 3. A medium project counts as two small ones; a large one takes most of a month on its own, or longer.
+- A voice receptionist, chatbot or follow-up sequence is small.
+- It is a guide for the student only. The pod confirms the plan in its 3DX after hire. Time spent waiting on the client does not count against the pod.
 
 ## Rules the content must keep
 

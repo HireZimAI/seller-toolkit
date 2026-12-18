@@ -556,28 +556,31 @@ function renderCoach(){
 }
 
 /* ---------- project size ---------- */
-// Rough sizes from completed pod projects. Approximate only: the pod confirms what runs at once in its 3DX after hire.
-// Never shown as time or price, and never promised to the client.
-const SIZES={s:{n:'Small',w:1,d:'One agent or one simple automation. Example: a voice receptionist, a follow-up sequence.'},
- m:{n:'Medium',w:2,d:'Several steps or connected tools. Example: onboarding flow, client reporting, an agent tied into the CRM and calendar.'},
- l:{n:'Large',w:4,d:'A custom platform, dashboard or app across several systems.'}};
+// Rough sizes from completed pod projects. Approximate only: the pod confirms the plan in its 3DX after hire.
+// Never shown as a price, and never promised to the client.
+const SIZES={s:{n:'Small',w:1,d:'One agent or one simple automation. Example: a voice receptionist, a chatbot, a follow-up sequence.'},
+ m:{n:'Medium',w:2,d:'Several steps or connected tools. Counts as about two small projects. Example: onboarding flow, client reporting.'},
+ l:{n:'Large',w:3,d:'A custom platform, dashboard or app across several systems. Takes most of a month on its own, or longer.'}};
 const PSIZE={calls:'s',followup:'s',dead:'s',referrals:'s',central:'l',churn:'l'};
-const PODS={pt:{n:'Part-time pod',h:25,cap:3,usual:'about 2 projects at once, mostly small and medium'},ft:{n:'Full-time pod',h:40,cap:6,usual:'about 3 projects at once, often one large build with smaller ones in between'}};
+const PODS={pt:{n:'Part-time pod',h:25,cap:2,usual:'about 2 small projects a month'},ft:{n:'Full-time pod',h:40,cap:3,usual:'about 3 small projects a month'}};
 let sz={pod:'pt',audit:'',size:{}};
 function sizeOf(a,id){return (sz.size[a.id]||{})[id]||PSIZE[id]||'m'}
 function sizePlan(a){
- const ids=(agreed(a).length?agreed(a):ranked(a)),cap=PODS[sz.pod].cap;let used=0;const now=[],next=[];
- for(const id of ids){const w=SIZES[sizeOf(a,id)].w;if(!now.length||used+w<=cap){now.push(id);used+=w}else next.push(id)}
- return {ids,now,next,used,cap};
+ const ids=(agreed(a).length?agreed(a):ranked(a)),cap=PODS[sz.pod].cap,months=[];let m=null,next=1;
+ for(const id of ids){const w=SIZES[sizeOf(a,id)].w;
+  if(w>cap){const span=Math.ceil(w/cap);if(m&&m.used)next++;months.push({from:next,to:next+span-1,ids:[id],used:cap});next+=span;m=null;continue}
+  if(!m||m.used+w>cap){if(m)next++;m={from:next,to:next,ids:[],used:0};months.push(m)}
+  m.ids.push(id);m.used+=w}
+ return {ids,months};
 }
 function renderPricing(){
  setNav('pricing');
  const audits=S.list();if(!sz.audit&&audits[0])sz.audit=audits[0].id;
  const a=sz.audit&&S.get(sz.audit),pod=PODS[sz.pod],p=a?sizePlan(a):null;
- const row=(id,tag)=>`<div class="szrow"><div><b>${esc(byId[id].n)}</b><span class="note">${esc(byId[id].show||'')}</span></div>
-   <div class="seg sm" role="group" aria-label="Size of ${esc(byId[id].n)}">${Object.entries(SIZES).map(([k,s])=>`<button data-sz="${id}:${k}" aria-pressed="${sizeOf(a,id)===k}">${s.n}</button>`).join('')}</div>${tag}</div>`;
- const fill=p?Math.min(100,Math.round(p.used/p.cap*100)):0;
- $('page').innerHTML=`<div class="hello"><div><h1>Project size</h1><p>See how big the work is and roughly how much a pod usually carries at once.</p></div></div>
+ const row=id=>`<div class="szrow"><div><b>${esc(byId[id].n)}</b><span class="note">${esc(byId[id].show||'')}</span></div>
+   <div class="seg sm" role="group" aria-label="Size of ${esc(byId[id].n)}">${Object.entries(SIZES).map(([k,s])=>`<button data-sz="${id}:${k}" aria-pressed="${sizeOf(a,id)===k}">${s.n}</button>`).join('')}</div></div>`;
+ const last=p&&p.months.length?p.months[p.months.length-1].to:0;
+ $('page').innerHTML=`<div class="hello"><div><h1>Project size</h1><p>See how big the work is and roughly how much a pod gets through in a month.</p></div></div>
  <div class="tool">
   <section class="card pad form" aria-label="Your setup">
    <label>Which client?<select id="p-audit">${audits.length?'':'<option value="">No audits yet</option>'}${audits.map(x=>`<option value="${esc(x.id)}"${sz.audit===x.id?' selected':''}>${esc(bizName(x))}</option>`).join('')}</select></label>
@@ -587,13 +590,11 @@ function renderPricing(){
   <section style="display:grid;gap:16px" aria-label="Result">
    ${!a?'<div class="card pad muted">Start an audit first. The projects come from the problems you agreed with the owner.</div>':
     !p.ids.length?'<div class="card pad muted">No problems flagged in this audit yet. Flag what you hear in step 1.</div>':`
-   <div class="card pad"><span class="note">Past ${esc(pod.n.toLowerCase())}s have usually carried</span><div class="big" style="font-size:22px">${esc(pod.usual)}</div>
-    <div class="bar" style="margin-top:12px" aria-label="Pod fill"><i style="width:${fill}%"></i></div>
-    <p class="note" style="margin-top:6px">${p.next.length?`The first ${p.now.length} fit together. The rest usually start as those go live.`:'These usually fit together.'}</p></div>
-   <div class="card pad"><h3 style="margin:0 0 8px">Usually start together</h3>${p.now.map(id=>row(id,'')).join('')}
-    ${p.next.length?`<h3 style="margin:16px 0 8px">Usually next, as those go live</h3>${p.next.map(id=>row(id,'')).join('')}`:''}
+   <div class="card pad"><span class="note">A ${esc(pod.n.toLowerCase())} usually gets through</span><div class="big" style="font-size:22px">${esc(pod.usual)}</div>
+    <p class="note" style="margin-top:6px">A medium project counts as about two small ones. For this client, the agreed work usually spreads over about <b>${last} month${last>1?'s':''}</b>.</p></div>
+   <div class="card pad">${p.months.map(m=>`<h3 style="margin:${m===p.months[0]?0:16}px 0 8px">Month${m.to>m.from?"s":""} ${m.from}${m.to>m.from?'–'+m.to:''}</h3>${m.ids.map(row).join('')}`).join('')}
     <p class="note" style="margin-top:10px">Order follows the problems the owner agreed to, in the order you set in step 2. Change a size if you know more.</p></div>`}
-   <p class="warnbox" style="margin:0">An approximate guide from what past pods have done, for you only. Don't promise the client how many projects run at once or how long they take. The pod confirms that in the 3DX plan after you hire it. Time spent waiting on the client (keys, access, reviews) doesn't count against the pod. Every project still gets done.</p>
+   <p class="warnbox" style="margin:0">An approximate guide from what past pods have done, for you only. Don't promise the client how many projects get done in a month. The pod confirms the plan in its 3DX after you hire it. Time spent waiting on the client (keys, access, reviews) doesn't count against the pod. Every project still gets done.</p>
   </section></div>`;
 }
 /* ---------- routing ---------- */
