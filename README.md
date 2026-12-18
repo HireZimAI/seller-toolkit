@@ -4,9 +4,9 @@ Browser tools for academy students who sell AI services and hand delivery to a p
 
 | Page | Who sees it | What it does |
 | --- | --- | --- |
-| `index.html` (`/`): Discovery call companion | The student, on a second screen during call 1 | Five steps in order: run the mini audit, read it back, lead with one fix, present on call 2, hand off to the pod. Keeps a list of the student's audits in the sidebar |
+| `index.html` (`/`): Seller toolkit | The student | Home dashboard (audits, next step, recent clients); My audits; the audit page with five steps: run the mini audit, read it back, lead with one fix, present on call 2, hand off to the pod; Call coach (`#coach`, scoring not connected yet: shows a sample result); Pricing (`#pricing`) |
 | `present.html` (`/present`): Call-2 presentation | The client, screen-shared on call 2 | Builds a deck from the saved audit: what we heard, one fix per slide with a demo or before/after and anonymised proof, where to start, pricing options, next steps |
-| `cards.html` (`/cards`): Pattern cards | The student, for study | One card per problem pattern, with the questions to ask and what to show |
+| `cards.html` (`/cards`): Pattern cards | Lesson handout (not linked from the tool) | One card per problem pattern, with the questions to ask and what to show |
 | `signin.html` (`/signin`) | Members | Email sign-in link, and the not-a-member screen |
 | `verify.html` (`/verify`) | Members | Where the emailed link lands. One button press signs in |
 | `admin.html` (`/admin`) | The coaching team | Add or remove members. Review each student's audits |
@@ -73,6 +73,10 @@ All pages must be on the same domain: the browser keeps audits per domain. Re-ru
 - Admins can read every student's audits. The sign-in page tells students this.
 - Sign-in links work once, for 15 minutes. Only a hash of each link and session is stored. Sessions last 30 days in an HttpOnly cookie.
 - **Share** (audit header) copies an audit as a message to paste on another device or send to a teammate. It holds the business owner's words and numbers, so students should share it only with themselves or their team.
+
+## Pricing tool numbers
+
+In `index.html` (`PTYPES`, `POD`, `priceCalc`). Build times are planned dates from completed pod projects: AI agents about 4 weeks (long case 6), automations 3 (5), dashboards and platforms 7 (12). One project is suggested at 2 to 3 times the pod cost of a typical build; a 90-day implementation at about 1.7 to 2.2 times three months of pod cost. A full-time pod is assumed to take 65% of the part-time time. These are starting assumptions: change them as real projects finish. Students must never quote build times to clients.
 
 ## Rules the content must keep
 
