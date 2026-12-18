@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Discovery pattern cards</title>
+<meta name="description" content="A deck of study cards for discovery calls, one card per common business problem, grouped into four lanes: get clients, convert, deliver, keep and grow. Each card shows what the owner says, the follow-up and quantify questions, a worked say-this line with sample numbers, the type of fix, what to show on the next call and any delivered proof. Filter by lane or search. Like flashcards or a sales playbook.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#120c15);--ink:light-dark(#17121a,#f3eef5);--soft:light-dark(#f8f3fa,#1b1320);--card:light-dark(#fff,#1e1524);--line:light-dark(#e7dfeb,#33273a);--mute:light-dark(#5d5464,#b2a7b9);--brand:#b02bd6;--deep:#2a0d33;--tint:light-dark(#f6e8fb,#2c1536);--ok:light-dark(#137a3f,#5fd38d);--warn:light-dark(#9a5b00,#f0b45a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,system-ui,sans-serif;line-height:1.08;margin:0}
+h1{font-size:clamp(30px,4.4vw,48px)}h3{font-size:20px}
+button,input{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+input{min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);width:100%}
+:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(16px,4vw)}
+.top{background:var(--deep);color:#f6eef9;padding-block:clamp(28px,4vw,52px)}
+.top h1{color:#fff;max-width:20ch}
+.top p{max-width:64ch;color:#dcc9e5;margin:12px 0 0;font-size:17px}
+.rules{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));margin-top:28px}
+.rule{background:#3a1646;border-radius:14px;padding:16px 18px}
+.rule b{display:block;color:#fff;font-family:"Inter Tight",sans-serif;font-size:18px}
+.rule p{margin:6px 0 0;font-size:15px;color:#e6d6ec}
+.rule q{display:block;margin-top:8px;color:#fff;font-size:15px;quotes:none}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-block:12px}
+.bar .chips{display:flex;gap:6px;overflow-x:auto;flex:1 1 420px}
+.bar .chips button{flex:none}
+.bar .find{flex:1 1 220px;max-width:340px}
+main{padding-block:28px 64px}
+.lane{margin-top:32px}.lane:first-child{margin-top:0}
+.lane>header{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;margin-bottom:14px}
+.lane h2{font-size:clamp(24px,3vw,32px)}
+.lane .sub{color:var(--mute)}
+.lane .open{flex-basis:100%;margin:2px 0 0;font-size:16px}
+.lane .open b{color:var(--brand)}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr))}
+.card{border:1px solid var(--line);border-radius:16px;background:var(--card);padding:18px;display:flex;flex-direction:column;gap:12px}
+.card .says{margin:0;font-size:18px;font-family:"Inter Tight",sans-serif;font-weight:600;color:var(--brand)}
+dl{margin:0;display:grid;gap:10px}
+dt{font-size:13px;color:var(--mute);font-weight:600}
+dd{margin:2px 0 0}
+.say{background:var(--tint);border-radius:12px;padding:12px 14px}
+.say dd{font-size:15px}
+.proof dd{color:var(--ok)}
+.none dd{color:var(--warn)}
+.foot{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-top:auto;padding-top:4px}
+.foot small{color:var(--mute);font-size:13px}
+.foot button{min-height:36px;padding:4px 12px;font-size:14px}
+.empty{padding:28px;border:1px dashed var(--line);border-radius:14px;color:var(--mute)}
+.note{font-size:13px;color:var(--mute);margin:0 0 18px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+ <h1>Find the problem before you name the fix</h1>
+ <p>One card for each problem owners describe on discovery calls. Learn what they say, the question that confirms it, the question that gets a number, and the line that ties it to a fix. Open the <a href="index.html">call companion</a> to use them on a live call.</p>
+ <div class="rules">
+  <div class="rule"><b>Walk all four lanes</b><p>Get clients, convert, deliver, keep and grow, in that order. Close each lane with: "If you could make one task here disappear, which would it be?"</p></div>
+  <div class="rule"><b>The say-this line</b><p>Fill it only with what the owner told you, and call every amount an estimate.</p><q>"You said [their words]. That's about [their numbers] a month. We'd fix it with [fix], so [outcome]."</q></div>
+  <div class="rule"><b>Lead with one fix</b><p>Usually the biggest sales or marketing problem. A fulfillment or retention problem leads only when the owner says it hurts more. Everything else is phase 2.</p></div>
+ </div>
+</div></header>
+
+<div class="bar"><div class="wrap">
+ <div class="chips" id="chips" role="group" aria-label="Filter by lane"></div>
+ <input class="find" id="find" type="search" placeholder="Search what the owner says" aria-label="Search cards">
+</div></div>
+
+<main><div class="wrap">
+ <p class="note">Worked examples use sample numbers, not a real client. Proof lines describe delivered clients by industry only: never name them.</p>
+ <div id="out"></div>
+</div></main>
+
+<script>
+window.hzLoad=run=>{let n=0;
+ const fail=()=>document.body.insertAdjacentHTML('afterbegin','<p role="alert" style="margin:0;padding:12px 16px;background:#7a1f1f;color:#fff;font:16px/1.4 system-ui,sans-serif">The pattern file did not load, so this page cannot start. Reload the page. If it keeps happening, open the call companion from its main link and come back from there.</p>');
+ const go=()=>{if(window.HZ)return run();if(++n>3)return fail();const s=document.createElement('script');s.src='patterns.js';s.onload=go;s.onerror=()=>setTimeout(go,500*n);document.head.appendChild(s)};
+ go()};
+</script>
+<script src="patterns.js"></script>
+<script>
+hzLoad(()=>{
+const {lanes,patterns,sayThis}=window.HZ;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let lane=-1,q='';
+const $=id=>document.getElementById(id);
+function chips(){
+ $('chips').innerHTML=[['All',-1],...lanes.map((l,i)=>[l.n,i])].map(([n,i])=>`<button data-lane="${i}" aria-pressed="${lane===i}">${esc(n)}</button>`).join('');
+}
+function text(p){
+ return [p.n,`Owner says: "${p.says}"`,`Dig: ${p.dig}`,`Quantify: ${p.q}`,`Example: ${sayThis(p,p.ex)}`,`Fix: ${p.fix}`,`Show on call 2: ${p.show}`,`Proof: ${p.pr||'No delivered case yet'}`].join('\n');
+}
+function card(p){
+ return `<article class="card"><div><h3>${esc(p.n)}</h3></div>
+  <p class="says">"${esc(p.says)}"</p>
+  <dl>
+   <div><dt>Dig</dt><dd>${esc(p.dig)}</dd></div>
+   <div><dt>Quantify</dt><dd>${esc(p.q)}</dd></div>
+   <div class="say"><dt>Say this (worked example)</dt><dd>${esc(sayThis(p,p.ex))}</dd></div>
+   <div><dt>Show on call 2</dt><dd>${esc(p.show)}</dd></div>
+   ${p.pr?`<div class="proof"><dt>Delivered proof</dt><dd>${esc(p.pr)}</dd></div>`:`<div class="none"><dt>Delivered proof</dt><dd>None yet. Say "our delivery team builds this kind of system", never "we've done this for".</dd></div>`}
+  </dl>
+  <div class="foot"><small>${esc(lanes[p.l].n)}</small><button data-copy="${p.id}">Copy card</button></div></article>`;
+}
+function render(){
+ chips();
+ const t=q.trim().toLowerCase();
+ const hit=p=>(lane<0||p.l===lane)&&(!t||[p.n,p.says,p.dig,p.q,p.fix].join(' ').toLowerCase().includes(t));
+ const html=lanes.map((l,i)=>{const ps=patterns.filter(p=>p.l===i&&hit(p));if(!ps.length)return '';
+  return `<section class="lane"><header><h2>${i+1}. ${esc(l.n)}</h2><span class="sub">${esc(l.s)} · ${ps.length} ${ps.length===1?'card':'cards'}</span><p class="open"><b>Open with:</b> "${esc(l.o)}"</p></header><div class="grid">${ps.map(card).join('')}</div></section>`}).join('');
+ $('out').innerHTML=html||'<div class="empty">No card matches that. Try a shorter word, or pick All.</div>';
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.lane!==undefined){lane=Number(b.dataset.lane);render();return}
+ if(b.dataset.copy){const p=patterns.find(x=>x.id===b.dataset.copy);navigator.clipboard.writeText(text(p)).then(()=>{b.textContent='Copied'},()=>{b.textContent='Copy blocked'})}
+});
+$('find').addEventListener('input',e=>{q=e.target.value;render()});
+render();
+});
+</script>
+</body>
+</html>

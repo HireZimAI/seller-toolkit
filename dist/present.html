@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Call-2 presentation</title>
+<meta name="description" content="A screen-shared presentation for the second sales call, built from the discovery call audit. It plays back the problems the owner confirmed in their own words and numbers, shows a short demo or before/after for each fix with anonymised proof, recommends where to start, lays out pricing options the seller chooses (flat implementation, value share, revenue share, single fix) and ends with next steps. No delivery dates or tool names are shown to the client. Like a sales proposal deck or offer walkthrough.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1114);--ink:light-dark(#14171c,#eef0f3);--soft:light-dark(#f5f6f8,#171a1f);--card:light-dark(#fff,#1a1e24);--line:light-dark(#e3e6ea,#2c323a);--mute:light-dark(#555c66,#a6adb7);--acc:light-dark(#2d6a5a,#6cc5ac);--acc2:light-dark(#e6f2ee,#16302a);--warn:light-dark(#9a5b00,#f0b45a);--stu:#2a0d33;--brand:#b02bd6}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,system-ui,sans-serif;line-height:1.08;margin:0;letter-spacing:-.01em}
+h1{font-size:clamp(32px,5.2vw,56px)}h2{font-size:clamp(26px,3.6vw,40px)}h3{font-size:19px}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600}
+button.go{background:var(--acc);border-color:var(--acc);color:light-dark(#fff,#0f1114)}
+button:disabled{opacity:.45;cursor:default}
+input,select{min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);width:100%}
+label{display:block;font-size:14px;font-weight:600;color:var(--mute)}
+label>input,label>select{margin-top:4px;color:var(--ink);font-weight:400}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding-inline:max(16px,4vw)}
+.note{font-size:14px;color:var(--mute)}
+
+/* student panel: never shown in present mode */
+.stu{background:var(--stu);color:#f3eaf7;padding-block:18px 22px}
+.stu a{color:#fff}
+.stu .hd{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}
+.stu h1{font-size:24px;color:#fff}
+.stu p{margin:2px 0 0;color:#d9c6e2;font-size:14px}
+.stu label{color:#d9c6e2}
+.stu input,.stu select{background:#3a1646;border-color:#5a2a6a;color:#fff}
+.stu button{background:#3a1646;border-color:#5a2a6a;color:#fff}
+.stu button.go{background:var(--brand);border-color:var(--brand)}
+.stu .row{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));margin-top:16px}
+.stu fieldset{border:1px solid #5a2a6a;border-radius:12px;padding:12px 14px;margin:16px 0 0}
+.stu legend{font-weight:600;padding:0 6px;font-size:15px}
+.chk{display:flex;flex-wrap:wrap;gap:8px}
+.chk label{display:flex;gap:8px;align-items:center;min-height:40px;padding:4px 12px;border:1px solid #5a2a6a;border-radius:99px;color:#fff;font-weight:400;cursor:pointer}
+.chk input{width:18px;height:18px;min-height:0;margin:0}
+.opts{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+.opt{border:1px solid #5a2a6a;border-radius:10px;padding:10px 12px;display:grid;gap:8px}
+.opt>label:first-child{display:flex;gap:8px;align-items:center;color:#fff;font-size:15px;cursor:pointer}
+.opt>label:first-child input{width:18px;height:18px;min-height:0;margin:0}
+.opt .two{display:grid;gap:8px;grid-template-columns:1fr 1fr}
+.warn{margin:14px 0 0;padding:10px 14px;border-radius:10px;border:1px solid #f0b45a;color:#f6d39a;font-size:14px}
+.warn:empty{display:none}
+
+/* deck */
+.deck{padding-block:28px 96px}
+.slide{display:none;min-height:min(72vh,720px);border:1px solid var(--line);border-radius:20px;background:var(--card);padding:clamp(22px,4vw,48px);flex-direction:column;gap:20px}
+.slide.on{display:flex}
+.kick{font-size:14px;font-weight:600;color:var(--acc);text-transform:uppercase;letter-spacing:.06em}
+.slide .lead{font-size:clamp(17px,1.6vw,20px);color:var(--mute);max-width:62ch;margin:0}
+.cover{justify-content:center}
+.cover h1{max-width:18ch}
+.cover .by{margin-top:auto;color:var(--mute)}
+.heard{list-style:none;margin:0;padding:0;display:grid;gap:12px;counter-reset:h}
+.heard li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;padding:16px 18px;border-radius:14px;background:var(--soft);counter-increment:h}
+.heard li::before{content:counter(h);font-family:"Inter Tight",sans-serif;font-weight:700;font-size:28px;line-height:1;color:var(--acc)}
+.heard q{font-size:clamp(18px,1.8vw,22px);font-weight:600;font-family:"Inter Tight",Inter,sans-serif;display:block}
+.heard .nm{font-size:14px;color:var(--mute);font-weight:600}
+.heard .est{margin:6px 0 0;font-size:16px}
+.heard .est b{color:var(--acc)}
+.fx{display:grid;gap:22px;grid-template-columns:minmax(0,1fr);align-items:start}
+@media(min-width:960px){.fx{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)}}
+.fx .said{font-size:15px;color:var(--mute);margin:0}
+.fx .out{font-size:clamp(20px,2vw,24px);font-family:"Inter Tight",Inter,sans-serif;font-weight:600;line-height:1.25;margin:0}
+.proof{border-left:4px solid var(--acc);padding:8px 0 8px 14px;margin:0;font-size:16px}
+.proof b{display:block;font-size:13px;color:var(--acc);text-transform:uppercase;letter-spacing:.05em}
+.demo{border:1px solid var(--line);border-radius:16px;background:var(--soft);padding:18px;display:flex;flex-direction:column;gap:12px}
+.demo .bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.demo .bar b{font-size:15px}
+.ill{font-size:12px;color:var(--mute)}
+.log{display:flex;flex-direction:column;gap:8px;min-height:240px}
+.msg{max-width:86%;padding:9px 13px;border-radius:14px;font-size:15px;animation:pop .25s}
+.msg .who{display:block;font-size:12px;font-weight:700;opacity:.7}
+.msg.a{background:var(--card);border:1px solid var(--line);align-self:flex-start;border-bottom-left-radius:4px}
+.msg.b{background:var(--acc);color:light-dark(#fff,#0f1114);align-self:flex-end;border-bottom-right-radius:4px}
+.msg.sys{align-self:center;background:transparent;border:0;font-size:13px;color:var(--mute);padding:2px}
+@keyframes pop{from{opacity:0;transform:translateY(4px)}}
+.inbox{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:12px 14px;font-size:15px}
+.inbox small{display:block;color:var(--mute)}
+.tick{color:var(--acc);font-weight:700}
+.mail{border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden}
+.mail .meta{padding:10px 14px;border-bottom:1px solid var(--line);font-size:14px;color:var(--mute)}
+.mail .meta b{color:var(--ink)}
+.mail .body{padding:14px;white-space:pre-wrap;font-size:15px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{min-height:38px;padding:4px 12px;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.rank{display:grid;gap:6px}
+.rank div{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:8px 12px;border-radius:10px;background:var(--card);border:1px solid var(--line);font-size:15px;animation:pop .25s}
+.rank small{display:block;color:var(--mute);font-size:13px}
+.pill{display:inline-block;padding:2px 10px;border-radius:99px;font-size:13px;font-weight:700;background:var(--line)}
+.pill.hot{background:var(--acc);color:light-dark(#fff,#0f1114)}
+.picks{display:grid;gap:8px}
+.picks button{text-align:left;font-weight:400}
+.score{display:grid;gap:8px}
+.score .r{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 2.5em;gap:10px;align-items:center;font-size:14px}
+.meter{height:10px;border-radius:99px;background:var(--line);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--acc);transition:width .6s}
+.ba{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+.ba ol{margin:0;padding:14px 14px 14px 34px;border-radius:12px;background:var(--card);border:1px solid var(--line);display:grid;gap:8px;font-size:15px}
+.ba h3{font-size:15px;margin-bottom:6px}
+.ba .af ol{border-color:var(--acc);background:var(--acc2)}
+.ba .bf h3{color:var(--mute)}.ba .af h3{color:var(--acc)}
+.path{display:grid;gap:12px}
+.path .p1{border:2px solid var(--acc);border-radius:16px;padding:18px 20px;background:var(--acc2)}
+.path .p1 h3{font-size:clamp(20px,2.2vw,26px);margin-top:4px}
+.path .rest{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+.path .rest div{border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.path small{font-size:13px;color:var(--mute);font-weight:600}
+.prices{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr))}
+.price{border:1px solid var(--line);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:10px;background:var(--soft)}
+.price h3{font-size:18px}
+.price .amt{font-family:"Inter Tight",sans-serif;font-weight:700;font-size:clamp(28px,3vw,36px);line-height:1}
+.price .amt small{font-size:15px;font-weight:600;color:var(--mute)}
+.price p{margin:0;font-size:15px;color:var(--mute)}
+.next{margin:0;padding:0;list-style:none;display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));counter-reset:n}
+.next li{padding:18px;border-radius:14px;background:var(--soft);counter-increment:n}
+.next li::before{content:counter(n);display:block;font-family:"Inter Tight",sans-serif;font-weight:700;font-size:28px;color:var(--acc);margin-bottom:6px}
+.next b{display:block;margin-bottom:4px}
+.empty{padding:28px;border:1px dashed var(--line);border-radius:14px;color:var(--mute)}
+.foot{margin-top:auto;font-size:12px;color:var(--mute)}
+
+/* navigation */
+.ctrl{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:8;display:flex;gap:8px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:6px;box-shadow:0 6px 24px light-dark(#0002,#0008)}
+.ctrl span{font-size:14px;color:var(--mute);min-width:5.5em;text-align:center}
+.ctrl button{border-radius:99px;white-space:nowrap}
+#exit{display:none}
+body.present .stu{display:none}
+body.present .deck{padding-block:16px 88px}
+body.present #exit{display:inline-block}
+body.present #go{display:none}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media print{.stu,.ctrl{display:none}.slide{display:flex!important;break-after:page;min-height:0;border:0}}
+</style>
+</head>
+<body>
+<section class="stu" aria-label="Your setup (hidden while presenting)"><div class="wrap">
+ <div class="hd">
+  <div><h1>Call-2 presentation</h1><p>Only you see this panel. The client sees the slides below. <a href="index.html">Back to the call companion</a></p></div>
+  <button class="go" id="go">Present full screen</button>
+ </div>
+ <div class="row">
+  <label>Audit<select id="pick"></select></label>
+  <label>Your company name (shown to the client)<input id="seller" autocomplete="organization" placeholder="e.g. Northline Growth"></label>
+  <label>What they call their customers<input id="word" autocomplete="off" placeholder="customer"></label>
+ </div>
+ <fieldset><legend>Problems to show, in the owner's order</legend><div class="chk" id="inc"></div></fieldset>
+ <fieldset><legend>Pricing options to offer</legend><div class="opts" id="opts"></div>
+  <p class="note" style="color:#d9c6e2;margin:8px 0 0">Pick the options that fit what the owner said. Leave the rest off. Running costs are never shown as a fixed number: the delivery team confirms them.</p></fieldset>
+ <div class="warn" id="warn" role="status"></div>
+</div></section>
+
+<main class="deck"><div class="wrap" id="deck"></div></main>
+<div class="ctrl" aria-label="Slides">
+ <button id="prev" aria-label="Previous slide">‹ Back</button><span id="pos" aria-live="polite"></span><button id="nextb" class="go" aria-label="Next slide">Next ›</button>
+ <button id="exit">Exit</button>
+</div>
+
+<script>
+window.hzLoad=run=>{let n=0;
+ const fail=()=>document.body.insertAdjacentHTML('afterbegin','<p role="alert" style="margin:0;padding:12px 16px;background:#7a1f1f;color:#fff;font:16px/1.4 system-ui,sans-serif">The pattern file did not load, so this page cannot start. Reload the page. If it keeps happening, open the call companion from its main link and come back from there.</p>');
+ const go=()=>{if(window.HZ)return run();if(++n>3)return fail();const s=document.createElement('script');s.src='patterns.js';s.onload=go;s.onerror=()=>setTimeout(go,500*n);document.head.appendChild(s)};
+ go()};
+</script>
+<script>
+// The one source of truth for the discovery-call patterns.
+// The call companion (index.html) and the pattern cards (cards.html) both read this file.
+// Correct a pattern here and every page that uses it changes.
+// Client names never appear here: proof lines describe the client by industry and size.
+window.HZ = (() => {
+  const money = x => new Intl.NumberFormat('en-US', {style: 'currency', currency: 'USD', maximumFractionDigits: 0}).format(Math.round(x));
+  const H = 'Hours a week', C = 'Cost of an hour ($)', V = 'Value of an hour ($)';
+  const BA = 'Before/after of their workflow';
+
+  const lanes = [
+    {n: 'Get clients', s: 'Marketing', o: 'Walk me through where new clients come from today.'},
+    {n: 'Convert', s: 'Sales', o: 'When a new lead comes in, what happens next, step by step?'},
+    {n: 'Deliver', s: 'Fulfillment', o: 'Once someone signs, walk me through how the work actually gets done.'},
+    {n: 'Keep and grow', s: 'Retention and referrals', o: 'After the work is delivered, how do clients stay, come back and refer?'}
+  ];
+
+  // l: lane index · says: what the owner typically says · dig: the follow-up that confirms it
+  // q: the quantify question · in: the numbers to capture · calc: turns their numbers into the cost line
+  // ex: worked-example numbers for teaching (not a real client) · show: what to show on call 2
+  // ba: before/after steps for call 2 · pr: anonymised delivered proof, only where a pod has delivered it
+  const patterns = [
+    {id: 'outbound', ba: [["Wait for referrals", "Quiet months when they dry up", "No list of who to approach"], ["A list of the 100 best referral partners and buyers", "Personal emails go out every week", "Replies land in your calendar"]], l: 0, n: 'No outbound engine', says: 'Most of our work comes from referrals',
+     dig: 'What happens in a month when referrals dry up?',
+     q: 'How many new conversations did you start last month?', in: [['a', 'New conversations last month']],
+     fix: 'a cold email campaign built from a Dream 100 list', out: 'new conversations start every week without you chasing them',
+     calc: v => `You started ${v.a} new conversations last month`, ex: {a: 4},
+     show: 'Demo: email campaign and Dream 100 list',
+     pr: 'A B2B marketing agency: an AI agent that finds new contacts to reach out to, so the list never runs dry.'},
+    {id: 'website', ba: [["Visitor lands on the site after hours", "No answer, so they leave", "Enquiry goes to a competitor"], ["An assistant answers on the site, day or night", "It asks the right questions", "Qualified enquiries are booked for you"]], l: 0, n: "Website doesn't convert", says: 'The site is old, nobody contacts us through it',
+     dig: 'When someone lands on your site at 9pm with a question, what happens?',
+     q: 'How many enquiries a month come from the site?', in: [['a', 'Enquiries a month from the site']],
+     fix: 'a rebuilt site with a chatbot that answers and books', out: 'visitors get answers and book while they are still on the page',
+     calc: v => `Your site brings in ${v.a} enquiries a month`, ex: {a: 3},
+     show: 'Demo: website tiers and chatbot'},
+    {id: 'events', ba: [["Turn up at the event and hope", "Business cards in a drawer", "Few follow-ups"], ["Attendees ranked before you travel", "Meetings booked before the event", "Follow-ups sent the next morning"]], l: 0, n: "Events don't become meetings", says: 'We go to conferences but little comes of it',
+     dig: 'How do you decide who to meet before you get there?',
+     q: 'How many meetings did your last event produce?', in: [['a', 'Meetings from the last event']],
+     fix: 'a conference booking engine', out: 'your calendar is full before you arrive',
+     calc: v => `Your last event produced ${v.a} meetings`, ex: {a: 2},
+     show: 'Demo: conference booking engine'},
+    {id: 'content', ba: [["Hours writing and posting each week", "Posting stops when you're busy", "No idea what works"], ["One recording or article goes in", "A week of posts comes out, in your voice", "You approve, it schedules itself"]], l: 0, n: 'Content eats the week', says: 'Posting takes me hours every week',
+     dig: 'Who writes, edits and posts it today?',
+     q: 'How many hours a week go on content, and what is an hour of your time worth?', in: [['a', H], ['b', V]],
+     fix: 'a workflow that turns one piece of content into a week of posts', out: 'you get those hours back',
+     calc: v => `That's about ${money(v.a * 4.3 * v.b)} a month of your time`, ex: {a: 6, b: 150},
+     show: BA,
+     pr: 'A marketing agency for construction firms: blog posts and social posts written and scheduled automatically.'},
+    {id: 'calls', ba: [["Call comes in while you're busy", "Goes to voicemail", "Caller rings the next business"], ["Every call answered in seconds", "Caller qualified and booked", "Summary lands in your inbox"]], l: 1, n: 'Missed calls', says: "We can't always pick up",
+     dig: 'What happens when a call comes in and nobody can answer?',
+     q: 'How many calls go unanswered a week, how many callers usually become clients, and what is a client worth?',
+     in: [['a', 'Missed calls a week'], ['c', 'Callers who become clients (%)'], ['b', 'Value of a client ($)']],
+     fix: 'an AI receptionist that answers every call', out: 'every caller is answered and booked, day or night',
+     calc: v => `That's about ${money(v.a * 4.3 * v.c / 100 * v.b)} a month in clients who never got through`, ex: {a: 15, c: 30, b: 450},
+     show: 'Demo: voice receptionist (let them call it)',
+     pr: 'A marketing agency: an AI voice agent answering inbound calls and handing hard ones to the right person on the team.'},
+    {id: 'followup', ba: [["Quote sent", "Customer goes quiet", "Nobody chases, deal is lost"], ["Quote sent", "Friendly follow-ups by text and chat", "Questions answered, call booked with you"]], l: 1, n: 'Slow or patchy follow-up', says: 'Leads go cold after the first call',
+     dig: 'After you send a quote, what happens if they go quiet?',
+     q: 'How many leads go cold a month, how many would normally close, and what is a client worth?',
+     in: [['a', 'Leads that go cold a month'], ['c', 'Normal close rate (%)'], ['b', 'Value of a client ($)']],
+     fix: 'a follow-up agent that texts and chats with every lead', out: 'no lead is dropped after the first call',
+     calc: v => `That's about ${money(v.a * v.c / 100 * v.b)} a month in deals that go cold`, ex: {a: 20, c: 25, b: 900},
+     show: 'Demo: chatbot conversation',
+     pr: 'A trademark law firm: AI follow-up on its paid-ad leads, built into its CRM.'},
+    {id: 'dead', ba: [["Old contacts sit in the system", "Nobody reaches out", "Revenue you already paid for is lost"], ["Old contacts sorted by who's worth a message", "A short reactivation campaign goes out", "Replies come back to you as bookings"]], l: 1, n: 'Dead leads in the CRM', says: 'We have a list we never contact',
+     dig: 'When did anyone last email the people who enquired but never bought?',
+     q: "How many contacts haven't heard from you in 90 days, how many might come back, and what is a client worth?",
+     in: [['a', 'Contacts not reached in 90 days'], ['c', 'Share who might come back (%)'], ['b', 'Value of a client ($)']],
+     fix: 'a reactivation campaign', out: 'old contacts turn into booked work in the first 30 days',
+     calc: v => `About ${money(v.a * v.c / 100 * v.b)} is sitting in that list`, ex: {a: 800, c: 2, b: 900},
+     show: 'Demo: email campaign, written as a reactivation'},
+    {id: 'staff', ba: [["One person closes, the rest guess", "New hires learn on real customers", "Results swing month to month"], ["The team practises against realistic customers", "Every answer scored with feedback", "Everyone sells the way your best person does"]], l: 1, n: 'Staff sell inconsistently', says: 'Only one person on the team can close',
+     dig: 'How do new people on the team learn to sell?',
+     q: "What is your best closer's close rate, and the rest of the team's?", in: [['a', 'Best closer (%)'], ['b', 'Rest of the team (%)']],
+     fix: 'a sales trainer that role-plays with your team and scores every practice call', out: 'the rest of the team closes closer to your best',
+     calc: v => `Your best closer is at ${v.a}% and the rest at ${v.b}%, a gap of ${v.a - v.b} points`, ex: {a: 40, b: 15},
+     show: 'Demo: sales trainer with scoring',
+     pr: 'A marketing agency: an AI call coach that scores every sales call and gives the rep feedback.'},
+    {id: 'contentcost', ba: [["Brief external writers", "Wait, edit, chase revisions", "Pay per piece, every month"], ["Content drafted in your voice in minutes", "Your team reviews and approves", "Spend drops, output goes up"]], l: 2, n: 'Content production eats margin', says: 'Writers cost us a fortune',
+     dig: 'How much of what your writers produce gets rewritten before it goes out?',
+     q: 'What do you spend a month on writers or content contractors?', in: [['a', 'Monthly content spend ($)']],
+     fix: 'an AI content pipeline with one person reviewing', out: 'output stays the same while most of that spend goes',
+     calc: v => `That's ${money(v.a * 12)} a year on content`, ex: {a: 6000},
+     show: BA + ' and the case study',
+     pr: 'An SEO and marketing agency replaced its external writers; the client says it saved over $75,000 a year.'},
+    {id: 'reports', ba: [["Account managers pull data by hand", "Copy into slides or sheets", "Days lost every reporting cycle"], ["Data pulled automatically", "Report builds itself", "Your team reviews and sends"]], l: 2, n: 'Manual client reporting', says: 'Account managers spend days on reports',
+     dig: 'Walk me through how one client report gets made.',
+     q: 'How many hours a week go on reports, and what does an hour of that person cost?', in: [['a', H], ['b', C]],
+     fix: 'automated reporting', out: 'reports build themselves and your team only checks them',
+     calc: v => `That's about ${money(v.a * 4.3 * v.b)} a month`, ex: {a: 12, b: 35},
+     show: BA,
+     pr: 'Several marketing agencies: weekly SEO reports and client reports that now build themselves instead of taking staff days.'},
+    {id: 'onboard', ba: [["New client gets a pile of emails", "Forms and logins chased by hand", "Days lost before work starts"], ["One guided onboarding page", "Forms, logins and steps in order", "Work starts as soon as it's done"]], l: 2, n: 'Messy onboarding', says: 'New clients get a pile of emails',
+     dig: 'What does a new client receive in their first week?',
+     q: 'How many days from a signed contract to the work starting, and how many new clients a month?',
+     in: [['a', 'Days from signed to started'], ['b', 'New clients a month']],
+     fix: 'an onboarding launchpad', out: 'new clients start in days, with nothing chased by email',
+     calc: v => `${v.b} new clients a month each wait ${v.a} days to get started`, ex: {a: 14, b: 4},
+     show: BA + ' and the case study',
+     pr: 'A marketing company serving clinics: a guided onboarding launchpad for every new client.'},
+    {id: 'orders', ba: [["Order arrives", "Several people re-key and check it", "Errors and delays"], ["Order arrives", "Checked and entered automatically", "Your team handles only the exceptions"]], l: 2, n: 'Orders handled by hand', says: 'Every order goes through our team',
+     dig: 'How many people touch an order before it goes out?',
+     q: 'How many hours a week does the team spend handling orders, and what does an hour cost?', in: [['a', H], ['b', C]],
+     fix: 'an automated intake pipeline', out: 'orders flow from enquiry to dispatch without anyone re-keying them',
+     calc: v => `That's about ${money(v.a * 4.3 * v.b)} a month`, ex: {a: 40, b: 20},
+     show: BA + ' and the case study',
+     pr: 'A distribution business: from 5+ people touching each order to none.'},
+    {id: 'tools', ba: [["Same details typed into several systems", "Mistakes between them", "Customers left waiting"], ["Systems talk to each other", "Enter once, updated everywhere", "Customers notified automatically"]], l: 2, n: "Tools don't talk", says: 'We type the same thing into three systems',
+     dig: 'When a job is finished, how does every system find out?',
+     q: 'How many hours a week go on re-typing between systems, and what does an hour cost?', in: [['a', H], ['b', C]],
+     fix: 'a sync between your systems', out: 'data entered once shows up everywhere, and automations fire at the right time',
+     calc: v => `That's about ${money(v.a * 4.3 * v.b)} a month`, ex: {a: 10, b: 25},
+     show: BA + ' and the case study',
+     pr: 'A multi-location service business: systems synced, customers notified in under 60 seconds.'},
+    {id: 'inbox', ba: [["Hundreds of emails a week", "Hours sorting what's worth it", "Good opportunities missed"], ["Every email read and sorted", "The best ones flagged with a summary", "You spend time only on what's worth it"]], l: 2, n: 'Inbox or bid overload', says: "I spend hours sorting what's worth replying to",
+     dig: 'How do you decide what is worth replying to?',
+     q: 'How many hours a week go on sorting and vetting, and what is an hour worth?', in: [['a', H], ['b', V]],
+     fix: 'an AI agent that sorts and qualifies what comes in', out: 'you only see what is worth your time',
+     calc: v => `That's about ${money(v.a * 4.3 * v.b)} a month`, ex: {a: 15, b: 100},
+     show: BA},
+    {id: 'central', ba: [["Everything lives in your head", "Team asks you for every answer", "Nothing moves when you're away"], ["One place for clients, tasks and status", "An assistant answers the team's questions", "The business runs without you in every detail"]], l: 2, n: 'No central system', says: 'It all lives in my head',
+     dig: 'What breaks if you are away for a week?',
+     q: 'How many hours a week do you spend on admin, and what is an hour of your time worth?', in: [['a', H], ['b', V]],
+     fix: 'one system for clients, invoices and files, with an AI assistant on top', out: 'the business runs without everything going through you',
+     calc: v => `That's about ${money(v.a * 4.3 * v.b)} a month of your time`, ex: {a: 10, b: 150},
+     show: BA,
+     pr: 'A marketing agency: one operations dashboard showing every client, task and team member in one place.'},
+    {id: 'churn', ba: [["Clients seem fine", "Then they leave", "No warning, no chance to save them"], ["Results tracked for every client", "At-risk clients flagged early", "You step in before they leave"]], l: 3, n: "Can't see client results", says: "Clients leave and we don't see it coming",
+     dig: 'How do you know a client is happy before they renew?',
+     q: 'How many clients left last year, and what is a client worth in a year?', in: [['a', 'Clients lost last year'], ['b', 'Yearly value of a client ($)']],
+     fix: 'a results dashboard that flags clients at risk', out: 'you see a client slipping months before they leave',
+     calc: v => `That's ${money(v.a * v.b)} a year walking out`, ex: {a: 8, b: 12000},
+     show: BA},
+    {id: 'referrals', ba: [["Happy clients, nobody asks", "Reviews and referrals left to chance", "Growth depends on luck"], ["Requests sent at the happiest moment", "Reviews and introductions collected", "A steady flow of referred clients"]], l: 3, n: 'No reviews or referrals ask', says: 'Happy clients, but they rarely refer',
+     dig: 'When do you ask a happy client for a review or an introduction?',
+     q: 'How many referrals did you get last quarter, and how many active clients do you have?', in: [['a', 'Referrals last quarter'], ['b', 'Active clients']],
+     fix: 'automatic review and referral requests', out: 'happy clients are asked at the right moment, every time',
+     calc: v => `${v.b} clients produced ${v.a} referrals last quarter`, ex: {a: 2, b: 60},
+     show: BA}
+  ];
+
+  const sayThis = (p, v, words) => `You said "${words || p.says}". ${p.calc(v)}. We'd fix it with ${p.fix}, so ${p.out}.`;
+  return {lanes, patterns, money, sayThis};
+})();
+
+</script>
+<script>
+hzLoad(()=>{
+const {patterns:P}=window.HZ;
+const byId=Object.fromEntries(P.map(p=>[p.id,p]));
+const KEY='hz-call-companion-v1',CUR='hz-present-current';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const fmt=n=>n?'$'+Number(n).toLocaleString('en-US'):'';
+
+let all={},cur=null,at=0,slides=[],run=0;
+try{all=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){all={}}
+
+const OPTS=[
+ {k:'flat',n:'90-day implementation',f:[['amt','Price ($)','7500']],d:'One price for the first 90 days of work on the problems above.'},
+ {k:'value',n:'Share of the value',f:[['pct','Share (%)','15']],d:'You pay a share of the value the fixes bring, measured from the numbers you gave today.'},
+ {k:'share',n:'Setup plus revenue share',f:[['setup','Setup ($)','2500'],['pct','Share of new sales (%)','20']],d:'A smaller setup fee, then a share of the new sales the system brings in.'},
+ {k:'single',n:'One fix on its own',f:[['amt','Price ($)','3000'],['what','Which fix','']],d:'Start with a single fix and add the rest when you are ready.'}
+];
+const blankOffer=()=>({seller:'',word:'',inc:null,opt:{flat:{on:true,amt:''},value:{on:false,pct:''},share:{on:false,setup:'',pct:''},single:{on:false,amt:'',what:''}}});
+
+/* ---------- reading the audit ---------- */
+const ps=id=>cur.p[id]||{on:false,w:'',v:{},pain:0};
+const ready=p=>p.in.every(([k])=>ps(p.id).v?.[k]!==undefined&&ps(p.id).v[k]!=='');
+const nums=p=>Object.fromEntries(p.in.map(([k])=>[k,Number(ps(p.id).v[k])]));
+function ranked(){
+ const f=P.filter(p=>cur.p[p.id]?.on).map(p=>p.id);
+ const o=(cur.order||[]).filter(id=>f.includes(id));
+ const rest=f.filter(id=>!o.includes(id)).sort((a,b)=>(ps(b).pain-ps(a).pain)||((byId[a].l>1)-(byId[b].l>1))||(ready(byId[b])-ready(byId[a])));
+ return [...o,...rest];
+}
+const confirmed=()=>ranked().filter(id=>cur.ok?.[id]);
+function shown(){const r=ranked();if(cur.offer.inc)return r.filter(id=>cur.offer.inc[id]);const c=confirmed();return (c.length?c:r).slice(0,4)}
+const word=()=>(cur.offer.word||'customer').trim().toLowerCase();
+const words=w=>w.endsWith('s')?w:w+'s';
+const biz=()=>(cur.biz?.name||'your business').replace(/^Practice:\s*/,'');
+const owner=()=>(cur.biz?.contact||'').replace(/\s*\(.*\)$/,'').trim();
+
+/* ---------- saving (same record as the companion) ---------- */
+function save(){
+ cur.updated=Date.now();all[cur.id]=cur;
+ try{localStorage.setItem(KEY,JSON.stringify(all));localStorage.setItem(CUR,cur.id)}catch(e){}
+ // Saves in this browser only. To add accounts, send `cur` to your server here.
+}
+
+/* ---------- demos: generic, illustrative, labelled as such ---------- */
+const D={};
+function chat(el,title,lines,after){
+ el.innerHTML=`<div class="bar"><b>${esc(title)}</b><button class="go" data-play>Play</button></div><div class="log"></div><div data-after></div><span class="ill">Illustrative example, not a recording.</span>`;
+ const log=el.querySelector('.log'),btn=el.querySelector('[data-play]');
+ btn.onclick=async()=>{const me_=++run;btn.disabled=true;log.innerHTML='';el.querySelector('[data-after]').innerHTML='';
+  for(const [w,t] of lines){await wait(w==='sys'?400:900);if(me_!==run)return;
+   log.insertAdjacentHTML('beforeend',w==='sys'?`<div class="msg sys">${esc(t)}</div>`:`<div class="msg ${w==='a'?'a':'b'}"><span class="who">${esc(w==='a'?lines.who[0]:lines.who[1])}</span>${esc(t)}</div>`)}
+  if(after)el.querySelector('[data-after]').innerHTML=after();btn.disabled=false;btn.textContent='Play again'};
+}
+D.calls=el=>{const b=biz(),w=word(),L=[['sys','6:42 pm · you are on a job'],['a',`Thanks for calling ${b}, how can I help?`],['b','Hi, I need someone to take a look this week. Are you taking new work?'],['a','We are. Can I take your name and the address?'],['b','Sam, 14 Oak Street.'],['a','Thanks Sam. We have Thursday at 9 or Friday at 2. Which suits?'],['b','Thursday at 9.'],['a',`Booked. You'll get a text confirming it now.`]];L.who=['AI receptionist',`New ${w}`];
+ chat(el,'A call you would have missed',L,()=>`<div class="inbox"><small>What lands in your inbox</small><b>New booking: Sam, 14 Oak Street</b><br><span class="tick">✓ Thursday 9:00 booked</span> · full transcript attached</div>`)};
+D.followup=el=>{const b=biz(),o=owner()||'the owner',w=word(),L=[['sys','Quote sent Monday'],['a',`Hi Jordan, it's ${b}. Just checking the quote came through OK. Any questions?`],['sys','Wednesday'],['b','Got it, thanks. Still thinking, it is a bit more than I hoped.'],['a',`Totally fair. Would a 10-minute call with ${o} help? There may be options to fit your budget. Thursday 10 or 3?`],['b','3 works.'],['a','Booked. Talk then.']];L.who=['Follow-up assistant',`Interested ${w}`];
+ chat(el,'A quote that would have gone cold',L,()=>`<div class="inbox"><small>What you see</small><b>Jordan: call booked Thursday 3:00</b><br>Concern: price. Suggested: show the smaller option.</div>`)};
+D.website=el=>{const b=biz(),w=word(),L=[['sys','9:12 pm on your website'],['b','Hi, do you work in my area?'],['a',`Yes, ${b} covers your area. What do you need help with?`],['b','Looking for a price for a job next month.'],['a','Happy to help. A few quick questions so the team can give you a real number: what is the job, and roughly when?'],['b','Early next month, nothing urgent.'],['a',`Thanks. Can I book a quick call tomorrow so the team can quote properly? 10:30 or 4:00?`],['b','10:30']];L.who=['Website assistant',`Visitor`];
+ chat(el,'A visitor who would have left',L,()=>`<div class="inbox"><small>What you see in the morning</small><b>New enquiry, call booked 10:30</b><br>Needs: a quote for next month. Not urgent.</div>`)};
+D.dead=el=>{const b=biz(),w=word(),S=[['Day 1',`It's been a while`,`Hi Chris,\n\nIt's been a while since we worked together at ${b}. We've added a few things since then and I thought of you.\n\nAnything we can help with this season?`],['Day 4','A quick idea for you',`Chris, a lot of our ${words(w)} are booking ahead this month. Want me to hold a slot for you?`],['Day 9','Last note from me',`Chris, I'll leave it here. If you ever need us, just reply to this email and it comes straight to me.`]];
+ let i=0;const draw=()=>{el.innerHTML=`<div class="bar"><b>Reaching ${words(w)} you already have</b><div class="seg">${S.map((s,j)=>`<button data-i="${j}" aria-pressed="${j===i}">${s[0]}</button>`).join('')}</div></div><div class="mail"><div class="meta">To: <b>Chris, past ${esc(w)}</b><br>Subject: <b>${esc(S[i][1])}</b></div><div class="body">${esc(S[i][2])}</div></div><span class="ill">Illustrative example. Written in your voice before anything is sent.</span>`};
+ draw();el.onclick=e=>{const t=e.target.closest('[data-i]');if(t){i=+t.dataset.i;draw()}}};
+D.outbound=el=>{const b=biz(),R=[['Partner A','Sends work like yours every week',94,'Replied'],['Partner B','Serves the same customers',90,'Call booked'],['Partner C','Growing fast in your area',86,'Day 4 email'],['Partner D','Has asked about this before',81,'Day 1 email'],['Partner E','Smaller, but a good fit',72,'Not contacted']];
+ el.innerHTML=`<div class="bar"><b>Your top referral partners, worked every week</b><button class="go" data-play>Show the list</button></div><div class="rank"></div><span class="ill">Illustrative example. The real list is built from businesses near ${esc(b)}.</span>`;
+ const r=el.querySelector('.rank'),btn=el.querySelector('[data-play]');
+ btn.onclick=async()=>{const m=++run;btn.disabled=true;r.innerHTML='';for(const x of R){await wait(260);if(m!==run)return;r.insertAdjacentHTML('beforeend',`<div><span><b>${x[0]}</b><small>${x[1]}</small></span><span><span class="pill ${x[2]>=85?'hot':''}">${x[2]}</span> <small style="display:inline">${x[3]}</small></span></div>`)}btn.disabled=false;btn.textContent='Show again'}};
+D.events=el=>{const R=[['Attendee 1','Runs three sites, buying this year',95],['Attendee 2','Refers work like yours',91],['Attendee 3','Asked about this on the event forum',86],['Attendee 4','New in the role',78],['Attendee 5','Small budget',62]];
+ el.innerHTML=`<div class="bar"><b>Before the event: who to meet</b><button class="go" data-play>Rank attendees</button></div><div class="rank"></div><div data-after></div><span class="ill">Illustrative example.</span>`;
+ const r=el.querySelector('.rank'),btn=el.querySelector('[data-play]');
+ btn.onclick=async()=>{const m=++run;btn.disabled=true;r.innerHTML='';el.querySelector('[data-after]').innerHTML='';for(const x of R){await wait(260);if(m!==run)return;r.insertAdjacentHTML('beforeend',`<div><span><b>${x[0]}</b><small>${x[1]}</small></span><span class="pill ${x[2]>=85?'hot':''}">${x[2]}</span></div>`)}
+  el.querySelector('[data-after]').innerHTML=`<div class="inbox"><span class="tick">✓ Meetings requested with the top 3</span>, each with a one-line reason to meet.</div>`;btn.disabled=false;btn.textContent='Rank again'}};
+D.staff=el=>{const w=word(),T=[[`I got a cheaper price elsewhere.`,[['Worth comparing. Can we look at it side by side? If it is the same job, take it.',[9,9,8]],['They cut corners.',[3,3,2]],['We can match it.',[4,5,4]]]],[`Why should I pick you?`,[[`Here are three ${words(w)} like you we helped last month, and what changed for them.`,[9,9,8]],['We are the best around.',[2,3,2]],['Up to you.',[1,2,1]]]],[`OK, what happens next?`,[['I can book the start now. Is Tuesday or Thursday better?',[8,9,10]],['Have a think and call us.',[2,3,2]],['Check our website.',[2,2,2]]]]];
+ let t=0,sc=[];const C=['Handling the objection','Clarity','Asking for the next step'];
+ const draw=()=>{const avg=C.map((c,k)=>sc.length?sc.reduce((a,s)=>a+s[k],0)/sc.length:0);
+  el.innerHTML=`<div class="bar"><b>Your team practises before real calls</b><button data-reset>Restart</button></div>${t<T.length?`<div class="msg a"><span class="who">Practice ${esc(w)}</span>${esc(T[t][0])}</div><div class="picks">${T[t][1].map((o,i)=>`<button data-i="${i}">${esc(o[0])}</button>`).join('')}</div>`:`<div class="msg a"><span class="who">Practice ${esc(w)}</span>OK, let's do it.</div>`}
+  <div class="score">${C.map((c,k)=>`<div class="r"><span>${c}</span><div class="meter"><i style="width:${avg[k]*10}%"></i></div><b>${sc.length?avg[k].toFixed(1):'–'}</b></div>`).join('')}</div><span class="ill">Pick the answer a new hire might give. Illustrative example.</span>`};
+ draw();el.onclick=e=>{const b=e.target.closest('[data-i]');if(b){sc.push(T[t][1][+b.dataset.i][1]);t++;draw();return}if(e.target.closest('[data-reset]')){t=0;sc=[];draw()}}};
+const DEMO={calls:'calls',followup:'followup',website:'website',dead:'dead',outbound:'outbound',events:'events',staff:'staff'};
+function beforeAfter(p){const [b,a]=p.ba||[[],[]];return `<div class="bar"><b>How it works today, and after</b></div><div class="ba"><div class="bf"><h3>Today</h3><ol>${b.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></div><div class="af"><h3>After</h3><ol>${a.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></div></div>`}
+
+/* ---------- slides ---------- */
+function estimate(p){return ready(p)?p.calc(nums(p)):''}
+function heardItem(id){const p=byId[id],s=ps(id),w=s.w?.trim(),e=estimate(p);
+ return `<li><div><span class="nm">${esc(p.n)}</span>${w?`<q>${esc(w)}</q>`:`<q>${esc(p.n)}</q>`}${e?`<p class="est">From your numbers: <b>${esc(e)}</b> (estimate)</p>`:''}</div></li>`}
+function build(){
+ const ids=shown(),seller=cur.offer.seller.trim();
+ slides=[
+  {k:'cover',h:`<div class="slide cover"><span class="kick">Prepared for ${esc(biz())}</span><h1>What we heard, and how we'd fix it</h1><p class="lead">${ids.length} ${ids.length===1?'problem':'problems'} from our last call, what each one costs you, and what changes when it's fixed.</p><p class="by">${seller?esc(seller):'&nbsp;'}</p></div>`},
+  {k:'heard',h:`<div class="slide"><span class="kick">What we heard</span><h2>In your words</h2>${ids.length?`<ol class="heard">${ids.map(heardItem).join('')}</ol><p class="note">Estimates use only the numbers you gave us. We measure the real figures once the work is live.</p>`:'<div class="empty">No problems selected yet.</div>'}</div>`},
+  ...ids.map((id,i)=>{const p=byId[id],w=ps(id).w?.trim();
+   return {k:'fix',id,h:`<div class="slide"><span class="kick">Fix ${i+1} of ${ids.length} · ${esc(p.n)}</span><div class="fx"><div style="display:grid;gap:16px">
+    ${w?`<p class="said">You said: “${esc(w)}”</p>`:''}<h2>${esc(p.fix.charAt(0).toUpperCase()+p.fix.slice(1))}</h2><p class="out">So ${esc(p.out)}.</p>
+    ${p.pr?`<p class="proof"><b>Where our delivery team has built this</b>${esc(p.pr)}</p>`:''}</div>
+    <div class="demo" data-demo="${id}"></div></div></div>`}}),
+  {k:'start',h:startSlide(ids)},
+  {k:'price',h:priceSlide()},
+  {k:'next',h:`<div class="slide"><span class="kick">Next steps</span><h2>How we get started</h2><ol class="next">
+   <li><b>Pick the option that fits</b>Today, or after you've talked it through with whoever else decides.</li>
+   <li><b>Kickoff call</b>Our delivery team maps the full plan with you: the order of work, timing and any running costs. You get it in writing within days of kickoff.</li>
+   <li><b>We start with the first fix</b>You see progress from the first weeks, and we measure it against the numbers from today.</li></ol>
+   <p class="lead" style="margin-top:auto">Which of these would make the biggest difference to you this quarter?</p></div>`}
+ ];
+}
+function startSlide(ids){if(!ids.length)return '<div class="slide"><span class="kick">Where we\'d start</span><div class="empty">No problems selected yet.</div></div>';
+ const c=confirmed().filter(id=>ids.includes(id)),first=c[0]||ids[0],rest=ids.filter(id=>id!==first);const p=byId[first];
+ return `<div class="slide"><span class="kick">Where we'd start</span><h2>One fix first, then the rest</h2><p class="lead">Starting with one fix gets you a result quickly. Each fix after it builds on the first.</p><div class="path">
+  <div class="p1"><small>First</small><h3>${esc(p.n)}</h3><p style="margin:6px 0 0">${esc(p.fix.charAt(0).toUpperCase()+p.fix.slice(1))}, so ${esc(p.out)}.</p></div>
+  ${rest.length?`<div class="rest">${rest.map(id=>`<div><small>Then</small><br><b>${esc(byId[id].n)}</b></div>`).join('')}</div>`:''}
+  </div><p class="note" style="margin-top:auto">The exact order and timing are set with our delivery team at kickoff.</p></div>`}
+function priceSlide(){const o=cur.offer.opt,on=OPTS.filter(x=>o[x.k]?.on);
+ const card=x=>{const v=o[x.k];let amt='';
+  if(x.k==='flat')amt=v.amt?`${fmt(v.amt)}<small> for 90 days</small>`:'';
+  if(x.k==='value')amt=v.pct?`${esc(v.pct)}%<small> of the value gained</small>`:'';
+  if(x.k==='share')amt=(v.setup||v.pct)?`${v.setup?fmt(v.setup)+'<small> setup</small>':''}${v.setup&&v.pct?'<br>':''}${v.pct?`+ ${esc(v.pct)}%<small> of new sales</small>`:''}`:'';
+  if(x.k==='single')amt=v.amt?`${fmt(v.amt)}`:'';
+  const nm=x.k==='single'&&v.what?.trim()?`Just the ${esc(v.what.trim())}`:esc(x.n);
+  return `<div class="price"><h3>${nm}</h3>${amt?`<div class="amt">${amt}</div>`:''}<p>${esc(x.d)}</p></div>`};
+ return `<div class="slide"><span class="kick">Options</span><h2>Ways to work together</h2>${on.length?`<div class="prices">${on.map(card).join('')}</div>`:'<div class="empty">No options selected yet.</div>'}<p class="note" style="margin-top:auto">Any software running costs are confirmed by our delivery team before work starts.</p></div>`}
+
+function draw(){
+ build();at=Math.max(0,Math.min(at,slides.length-1));
+ $('deck').innerHTML=slides.map((s,i)=>s.h.replace('class="slide','class="slide'+(i===at?' on':''))).join('');
+ run++;document.querySelectorAll('[data-demo]').forEach(el=>{const p=byId[el.dataset.demo];if(DEMO[p.id])D[DEMO[p.id]](el);else el.innerHTML=beforeAfter(p)});
+ nav();
+}
+function nav(){document.querySelectorAll('.slide').forEach((s,i)=>s.classList.toggle('on',i===at));
+ $('pos').textContent=`${at+1} of ${slides.length}`;$('prev').disabled=at===0;$('nextb').disabled=at===slides.length-1}
+function go(d){const n=at+d;if(n<0||n>=slides.length)return;at=n;run++;nav();if(document.body.classList.contains('present'))scrollTo({top:0})}
+
+/* ---------- student panel ---------- */
+function panel(){
+ const list=Object.values(all).sort((a,b)=>b.updated-a.updated);
+ $('pick').innerHTML=list.map(a=>`<option value="${esc(a.id)}"${a.id===cur.id?' selected':''}>${esc(a.biz?.name||'Untitled audit')} · ${esc(new Date(a.created).toLocaleDateString())}</option>`).join('');
+ $('seller').value=cur.offer.seller;$('word').value=cur.offer.word;
+ const r=ranked(),s=shown();
+ $('inc').innerHTML=r.length?r.map(id=>`<label><input type="checkbox" data-inc="${id}"${s.includes(id)?' checked':''}> ${esc(byId[id].n)}${cur.ok?.[id]?' · agreed':''}</label>`).join(''):'<span style="color:#d9c6e2">No problems flagged in this audit. Run the discovery call in the companion first.</span>';
+ $('opts').innerHTML=OPTS.map(x=>{const v=cur.offer.opt[x.k];return `<div class="opt"><label><input type="checkbox" data-on="${x.k}"${v.on?' checked':''}> ${esc(x.n)}</label><div class="two">${x.f.map(([f,l,ph])=>`<label>${esc(l)}<input data-o="${x.k}" data-f="${f}" value="${esc(v[f])}" placeholder="${esc(ph)}" ${f==='what'?'':'inputmode="decimal"'} autocomplete="off"></label>`).join('')}</div></div>`}).join('');
+ warn();
+}
+function warn(){const w=[],s=shown();
+ if(!s.length)w.push('Pick at least one problem to show.');
+ if(s.some(id=>!cur.ok?.[id]))w.push('Some problems shown were not agreed by the owner on the call. Confirm them before you present.');
+ if(s.length>4)w.push('More than four problems makes for a confused buyer. Consider showing your top three and keeping the rest for later.');
+ if(!OPTS.some(x=>cur.offer.opt[x.k].on))w.push('Turn on at least one pricing option.');
+ const o=cur.offer.opt,noPrice=OPTS.filter(x=>o[x.k].on&&!x.f.some(([f])=>f!=='what'&&String(o[x.k][f]||'').trim())).map(x=>x.n);
+ if(noPrice.length)w.push(`Add a number for: ${noPrice.join(', ')}.`);
+ if(/practice:/i.test(cur.biz?.name||''))w.push('This is the practice audit. Pick a real audit before a live call.');
+ $('warn').textContent=w.join(' ');}
+function load(a){cur=a;cur.offer=Object.assign(blankOffer(),cur.offer||{});for(const x of OPTS)cur.offer.opt[x.k]=Object.assign(blankOffer().opt[x.k],cur.offer.opt[x.k]||{});at=0;panel();draw();try{localStorage.setItem(CUR,cur.id)}catch(e){}}
+
+document.addEventListener('input',e=>{const t=e.target,d=t.dataset;
+ if(t.id==='seller'||t.id==='word'){cur.offer[t.id]=t.value;save();draw();return}
+ if(d.o){const v=d.f==='what'?t.value:t.value.replace(/[^\d.]/g,'');cur.offer.opt[d.o][d.f]=v;if(v!==t.value)t.value=v;save();draw();warn();return}
+});
+document.addEventListener('change',e=>{const t=e.target,d=t.dataset;
+ if(t.id==='pick'){load(all[t.value]);return}
+ if(d.inc){const r=ranked(),s=new Set(shown());t.checked?s.add(d.inc):s.delete(d.inc);cur.offer.inc=Object.fromEntries(r.filter(id=>s.has(id)).map(id=>[id,true]));save();draw();warn();return}
+ if(d.on){cur.offer.opt[d.on].on=t.checked;save();draw();warn();return}
+});
+$('prev').onclick=()=>go(-1);$('nextb').onclick=()=>go(1);
+$('go').onclick=()=>{document.body.classList.add('present');scrollTo(0,0);document.documentElement.requestFullscreen?.().catch(()=>{})};
+$('exit').onclick=()=>{document.body.classList.remove('present');if(document.fullscreenElement)document.exitFullscreen?.().catch(()=>{})};
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)document.body.classList.remove('present')});
+addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
+ if(e.key==='ArrowRight'||e.key==='PageDown'){go(1);e.preventDefault()}
+ if(e.key==='ArrowLeft'||e.key==='PageUp'){go(-1);e.preventDefault()}
+ if(e.key==='Escape')document.body.classList.remove('present')});
+
+function sample(){return {id:'practice-present',created:Date.now(),updated:0,biz:{name:'Practice: Ridgeline Plumbing',industry:'Home services',contact:'Dana (owner)',size:'6 staff, 1 location'},
+ p:{calls:{on:true,w:"When we're on a job nobody picks up",v:{a:'15',c:'30',b:'450'},pain:5},followup:{on:true,w:'Quotes go out and we never chase them',v:{a:'20',c:'25',b:'900'},pain:4},reports:{on:false,w:'',v:{},pain:0},churn:{on:true,w:'',v:{a:'12'},pain:2}},
+ wand:['','','',''],order:[],ok:{calls:true,followup:true},rec:{},
+ offer:{seller:'Northline Growth',word:'customer',inc:null,opt:{flat:{on:true,amt:'7500'},value:{on:true,pct:'15'},share:{on:false,setup:'',pct:''},single:{on:true,amt:'3000',what:'AI receptionist'}}}}}
+
+const start=()=>{
+ const q=new URLSearchParams(location.search).get('a');let last=null;try{last=localStorage.getItem(CUR)}catch(e){}
+ const list=Object.values(all).sort((x,y)=>y.updated-x.updated);
+ const a=all[q]||all[last]||list[0];
+ if(!a){all[sample().id]=sample()}
+ load(a||all['practice-present']);
+};
+start();
+
+});
+</script>
+</body>
+</html>

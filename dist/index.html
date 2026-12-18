@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Discovery call companion</title>
+<meta name="description" content="A second-screen tool for running a discovery call as a mini business audit. The seller walks four lanes (get clients, convert, deliver, keep and grow), flags the problems the owner describes, records the owner's own numbers and words, and gets a plain-language line for each problem plus a ranked readback and a recommended first fix. Ends with a copyable brief for the delivery team. Like a sales discovery checklist or audit worksheet.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#120c15);--ink:light-dark(#17121a,#f3eef5);--soft:light-dark(#f8f3fa,#1b1320);--card:light-dark(#fff,#1e1524);--line:light-dark(#e7dfeb,#33273a);--mute:light-dark(#5d5464,#b2a7b9);--brand:#b02bd6;--deep:#2a0d33;--tint:light-dark(#f6e8fb,#2c1536);--ok:light-dark(#137a3f,#5fd38d);--warn:light-dark(#9a5b00,#f0b45a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,system-ui,sans-serif;line-height:1.1;margin:0}
+h1{font-size:clamp(22px,3vw,30px)}h2{font-size:clamp(22px,2.6vw,28px)}h3{font-size:17px}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600}
+button.go{background:var(--brand);border-color:var(--brand);color:#fff}
+button.sm{min-height:36px;padding:4px 10px;font-size:14px}
+input,select,textarea{min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);width:100%}
+textarea{min-height:72px;resize:vertical}
+label{display:block;font-size:14px;font-weight:600;color:var(--mute)}
+label>input,label>select,label>textarea{margin-top:4px;color:var(--ink);font-weight:400}
+:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(16px,4vw)}
+.top{background:var(--deep);color:#f6eef9;padding-block:18px}
+.top .wrap{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.top h1{color:#fff}.top p{margin:2px 0 0;color:#d9c6e2;font-size:14px}
+.top .ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.top select{width:auto;max-width:240px;background:#3a1646;border-color:#5a2a6a;color:#fff}
+.top button{background:#3a1646;border-color:#5a2a6a;color:#fff}
+.top button.go{background:var(--brand);border-color:var(--brand)}
+#save{font-size:13px;color:#d9c6e2;width:100%}
+.biz{background:var(--tint);padding-block:16px}
+.biz .wrap{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:6px;overflow-x:auto;padding-block:10px}
+nav button{flex:none;border-radius:999px;font-size:15px}
+nav button small{font-weight:400;color:var(--mute);margin-left:6px}
+nav button[aria-current=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+nav button[aria-current=true] small{color:inherit;opacity:.8}
+main{padding-block:24px 64px}
+.lead{display:grid;gap:16px;grid-template-columns:minmax(0,1fr);margin-bottom:20px}
+.ask{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.ask b{display:block;font-size:13px;color:var(--mute);font-weight:600}
+.ask p{margin:4px 0 0;font-size:19px;font-family:"Inter Tight",Inter,sans-serif;font-weight:600;line-height:1.3}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr))}
+.pat{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:14px 16px}
+.pat.on{border-color:var(--brand);box-shadow:0 0 0 1px var(--brand)}
+.pat header{display:flex;gap:12px;align-items:flex-start;justify-content:space-between}
+.pat .says{margin:4px 0 0;color:var(--mute);font-size:15px}
+.flag[aria-pressed=true]{background:var(--brand);border-color:var(--brand);color:#fff}
+.flag{flex:none}
+.pat .q{margin:10px 0 0;font-size:15px}
+.pat .q b{color:var(--brand)}
+.pat:not(.on) .body{display:none}
+.body{display:grid;gap:10px;margin-top:12px}
+.nums{display:grid;gap:8px;align-items:end;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr))}
+.pain{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.pain span{font-size:14px;color:var(--mute);font-weight:600;margin-right:4px}
+.pain button{min-width:44px}
+.pain button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.line{margin:0;padding:12px 14px;border-radius:10px;background:var(--tint);font-size:15px}
+.line.miss{background:transparent;border:1px dashed var(--line);color:var(--warn)}
+.proof{margin:0;font-size:14px;color:var(--ok)}
+.wand{margin-top:20px;max-width:760px}
+.empty{padding:28px;border:1px dashed var(--line);border-radius:14px;color:var(--mute)}
+.rb{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.rb li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:start;border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--card)}
+.rb .n{font-family:"Inter Tight",sans-serif;font-weight:700;font-size:26px;line-height:1;color:var(--brand);min-width:1.2em}
+.rb .meta{font-size:13px;color:var(--mute);margin-bottom:4px}
+.rb .say{margin:0;font-size:17px}
+.rb .act{display:flex;flex-direction:column;gap:6px;align-items:stretch}
+.rb label.ck{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--ink);min-height:36px;cursor:pointer}
+.rb label.ck input{width:20px;height:20px;min-height:0;margin:0}
+.door{margin-top:24px;border-radius:16px;background:var(--deep);color:#f6eef9;padding:20px 22px}
+.door h3{color:#fff;font-size:20px}
+.door p{margin:8px 0 0;max-width:70ch}
+.door .tag{display:inline-block;margin-top:10px;font-size:13px;background:#3a1646;padding:4px 10px;border-radius:99px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;align-items:center}
+.two{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+pre{white-space:pre-wrap;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:16px;font:14px/1.55 ui-monospace,Menlo,monospace;overflow-x:auto;margin:0}
+.note{font-size:13px;color:var(--mute)}
+.chk{margin-top:28px;max-width:860px}.chk ul{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}.chk label.ck{display:flex;gap:10px;align-items:flex-start;font-size:16px;font-weight:400;color:var(--ink);min-height:44px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;cursor:pointer}.chk label.ck input{width:20px;height:20px;min-height:0;margin:2px 0 0;flex:none}.chk h3 .note{font-weight:400;margin-left:8px}
+.move{background:var(--soft);border-bottom:1px solid var(--line);padding-block:18px 20px}.move .wrap{display:grid;gap:14px}.move h2{font-size:22px}.move .mv{display:grid;gap:10px;align-content:start;border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--card)}.move textarea{font:13px/1.4 ui-monospace,Menlo,monospace;min-height:96px}.move #mv-close{justify-self:start}
+.warnbox{margin:0 0 16px;padding:10px 14px;border-radius:10px;border:1px solid var(--warn);color:var(--warn);font-size:14px}
+@media(min-width:900px){.lead{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+ <div><h1>Discovery call companion</h1><p>Run the mini audit. Flag what you hear. Read it back. Lead with one fix. <a href="cards.html" style="color:#fff">Pattern cards</a> · <a href="present.html" style="color:#fff">Call-2 presentation</a></p></div>
+ <div class="ctl">
+  <label for="pick" style="color:#d9c6e2">Audit <select id="pick"></select></label>
+  <button id="new" class="go">New audit</button>
+  <button id="sample">Practice call</button>
+  <button id="move-btn" aria-expanded="false" aria-controls="move">Move audit</button>
+ </div>
+ <div id="save" role="status">Not saved yet</div>
+</div></header>
+
+<section class="biz" aria-label="Business"><div class="wrap">
+ <label>Business name<input id="b-name" data-b="name" autocomplete="off"></label>
+ <label>Industry<input id="b-industry" data-b="industry" autocomplete="off"></label>
+ <label>Owner on the call<input id="b-contact" data-b="contact" autocomplete="off"></label>
+ <label>Team size and locations<input id="b-size" data-b="size" autocomplete="off"></label>
+</div></section>
+
+<section id="move" class="move" hidden aria-label="Move an audit to another device"><div class="wrap">
+ <div><h2>Move an audit to another device</h2><p class="note">Audits save in this browser only. To run call 2 on another laptop, copy the code here and paste it there. The code holds the owner's words and numbers, so send it only to yourself.</p></div>
+ <div class="two">
+  <div class="mv"><h3>From this device</h3><p class="note">Copies the audit you have open now.</p><button class="go" id="mv-copy">Copy this audit</button><span class="note" id="mv-cp" role="status"></span><textarea id="mv-out" readonly aria-label="Audit code" hidden></textarea></div>
+  <div class="mv"><h3>On the other device</h3><label>Paste the audit code<textarea id="mv-in" spellcheck="false" autocomplete="off"></textarea></label><button class="go" id="mv-load">Load audit</button><span class="note" id="mv-msg" role="status"></span></div>
+ </div>
+ <button id="mv-close" class="sm">Close</button>
+</div></section>
+<nav aria-label="Call stages"><div class="wrap" id="tabs"></div></nav>
+<main><div class="wrap" id="view"></div></main>
+
+<script>
+window.hzLoad=run=>{let n=0;
+ const fail=()=>document.body.insertAdjacentHTML('afterbegin','<p role="alert" style="margin:0;padding:12px 16px;background:#7a1f1f;color:#fff;font:16px/1.4 system-ui,sans-serif">The pattern file did not load, so this page cannot start. Reload the page. If it keeps happening, open the call companion from its main link and come back from there.</p>');
+ const go=()=>{if(window.HZ)return run();if(++n>3)return fail();const s=document.createElement('script');s.src='patterns.js';s.onload=go;s.onerror=()=>setTimeout(go,500*n);document.head.appendChild(s)};
+ go()};
+</script>
+<script>
+// The one source of truth for the discovery-call patterns.
+// The call companion (index.html) and the pattern cards (cards.html) both read this file.
+// Correct a pattern here and every page that uses it changes.
+// Client names never appear here: proof lines describe the client by industry and size.
+window.HZ = (() => {
+  const money = x => new Intl.NumberFormat('en-US', {style: 'currency', currency: 'USD', maximumFractionDigits: 0}).format(Math.round(x));
+  const H = 'Hours a week', C = 'Cost of an hour ($)', V = 'Value of an hour ($)';
+  const BA = 'Before/after of their workflow';
+
+  const lanes = [
+    {n: 'Get clients', s: 'Marketing', o: 'Walk me through where new clients come from today.'},
+    {n: 'Convert', s: 'Sales', o: 'When a new lead comes in, what happens next, step by step?'},
+    {n: 'Deliver', s: 'Fulfillment', o: 'Once someone signs, walk me through how the work actually gets done.'},
+    {n: 'Keep and grow', s: 'Retention and referrals', o: 'After the work is delivered, how do clients stay, come back and refer?'}
+  ];
+
+  // l: lane index · says: what the owner typically says · dig: the follow-up that confirms it
+  // q: the quantify question · in: the numbers to capture · calc: turns their numbers into the cost line
+  // ex: worked-example numbers for teaching (not a real client) · show: what to show on call 2
+  // ba: before/after steps for call 2 · pr: anonymised delivered proof, only where a pod has delivered it
+  const patterns = [
+    {id: 'outbound', ba: [["Wait for referrals", "Quiet months when they dry up", "No list of who to approach"], ["A list of the 100 best referral partners and buyers", "Personal emails go out every week", "Replies land in your calendar"]], l: 0, n: 'No outbound engine', says: 'Most of our work comes from referrals',
+     dig: 'What happens in a month when referrals dry up?',
+     q: 'How many new conversations did you start last month?', in: [['a', 'New conversations last month']],
+     fix: 'a cold email campaign built from a Dream 100 list', out: 'new conversations start every week without you chasing them',
+     calc: v => `You started ${v.a} new conversations last month`, ex: {a: 4},
+     show: 'Demo: email campaign and Dream 100 list',
+     pr: 'A B2B marketing agency: an AI agent that finds new contacts to reach out to, so the list never runs dry.'},
+    {id: 'website', ba: [["Visitor lands on the site after hours", "No answer, so they leave", "Enquiry goes to a competitor"], ["An assistant answers on the site, day or night", "It asks the right questions", "Qualified enquiries are booked for you"]], l: 0, n: "Website doesn't convert", says: 'The site is old, nobody contacts us through it',
+     dig: 'When someone lands on your site at 9pm with a question, what happens?',
+     q: 'How many enquiries a month come from the site?', in: [['a', 'Enquiries a month from the site']],
+     fix: 'a rebuilt site with a chatbot that answers and books', out: 'visitors get answers and book while they are still on the page',
+     calc: v => `Your site brings in ${v.a} enquiries a month`, ex: {a: 3},
+     show: 'Demo: website tiers and chatbot'},
+    {id: 'events', ba: [["Turn up at the event and hope", "Business cards in a drawer", "Few follow-ups"], ["Attendees ranked before you travel", "Meetings booked before the event", "Follow-ups sent the next morning"]], l: 0, n: "Events don't become meetings", says: 'We go to conferences but little comes of it',
+     dig: 'How do you decide who to meet before you get there?',
+     q: 'How many meetings did your last event produce?', in: [['a', 'Meetings from the last event']],
+     fix: 'a conference booking engine', out: 'your calendar is full before you arrive',
+     calc: v => `Your last event produced ${v.a} meetings`, ex: {a: 2},
+     show: 'Demo: conference booking engine'},
+    {id: 'content', ba: [["Hours writing and posting each week", "Posting stops when you're busy", "No idea what works"], ["One recording or article goes in", "A week of posts comes out, in your voice", "You approve, it schedules itself"]], l: 0, n: 'Content eats the week', says: 'Posting takes me hours every week',
+     dig: 'Who writes, edits and posts it today?',
+     q: 'How many hours a week go on content, and what is an hour of your time worth?', in: [['a', H], ['b', V]],
+     fix: 'a workflow that turns one piece of content into a week of posts', out: 'you get those hours back',
+     calc: v => `That's about ${money(v.a * 4.3 * v.b)} a month of your time`, ex: {a: 6, b: 150},
+     show: BA,
+     pr: 'A marketing agency for construction firms: blog posts and social posts written and scheduled automatically.'},
+    {id: 'calls', ba: [["Call comes in while you're busy", "Goes to voicemail", "Caller rings the next business"], ["Every call answered in seconds", "Caller qualified and booked", "Summary lands in your inbox"]], l: 1, n: 'Missed calls', says: "We can't always pick up",
+     dig: 'What happens when a call comes in and nobody can answer?',
+     q: 'How many calls go unanswered a week, how many callers usually become clients, and what is a client worth?',
+     in: [['a', 'Missed calls a week'], ['c', 'Callers who become clients (%)'], ['b', 'Value of a client ($)']],
+     fix: 'an AI receptionist that answers every call', out: 'every caller is answered and booked, day or night',
+     calc: v => `That's about ${money(v.a * 4.3 * v.c / 100 * v.b)} a month in clients who never got through`, ex: {a: 15, c: 30, b: 450},
+     show: 'Demo: voice receptionist (let them call it)',
+     pr: 'A marketing agency: an AI voice agent answering inbound calls and handing hard ones to the right person on the team.'},
+    {id: 'followup', ba: [["Quote sent", "Customer goes quiet", "Nobody chases, deal is lost"], ["Quote sent", "Friendly follow-ups by text and chat", "Questions answered, call booked with you"]], l: 1, n: 'Slow or patchy follow-up', says: 'Leads go cold after the first call',
+     dig: 'After you send a quote, what happens if they go quiet?',
+     q: 'How many leads go cold a month, how many would normally close, and what is a client worth?',
+     in: [['a', 'Leads that go cold a month'], ['c', 'Normal close rate (%)'], ['b', 'Value of a client ($)']],
+     fix: 'a follow-up agent that texts and chats with every lead', out: 'no lead is dropped after the first call',
+     calc: v => `That's about ${money(v.a * v.c / 100 * v.b)} a month in deals that go cold`, ex: {a: 20, c: 25, b: 900},
+     show: 'Demo: chatbot conversation',
+     pr: 'A trademark law firm: AI follow-up on its paid-ad leads, built into its CRM.'},
+    {id: 'dead', ba: [["Old contacts sit in the system", "Nobody reaches out", "Revenue you already paid for is lost"], ["Old contacts sorted by who's worth a message", "A short reactivation campaign goes out", "Replies come back to you as bookings"]], l: 1, n: 'Dead leads in the CRM', says: 'We have a list we never contact',
+     dig: 'When did anyone last email the people who enquired but never bought?',
+     q: "How many contacts haven't heard from you in 90 days, how many might come back, and what is a client worth?",
+     in: [['a', 'Contacts not reached in 90 days'], ['c', 'Share who might come back (%)'], ['b', 'Value of a client ($)']],
+     fix: 'a reactivation campaign', out: 'old contacts turn into booked work in the first 30 days',
+     calc: v => `About ${money(v.a * v.c / 100 * v.b)} is sitting in that list`, ex: {a: 800, c: 2, b: 900},
+     show: 'Demo: email campaign, written as a reactivation'},
+    {id: 'staff', ba: [["One person closes, the rest guess", "New hires learn on real customers", "Results swing month to month"], ["The team practises against realistic customers", "Every answer scored with feedback", "Everyone sells the way your best person does"]], l: 1, n: 'Staff sell inconsistently', says: 'Only one person on the team can close',
+     dig: 'How do new people on the team learn to sell?',
+     q: "What is your best closer's close rate, and the rest of the team's?", in: [['a', 'Best closer (%)'], ['b', 'Rest of the team (%)']],
+     fix: 'a sales trainer that role-plays with your team and scores every practice call', out: 'the rest of the team closes closer to your best',
+     calc: v => `Your best closer is at ${v.a}% and the rest at ${v.b}%, a gap of ${v.a - v.b} points`, ex: {a: 40, b: 15},
+     show: 'Demo: sales trainer with scoring',
+     pr: 'A marketing agency: an AI call coach that scores every sales call and gives the rep feedback.'},
+    {id: 'contentcost', ba: [["Brief external writers", "Wait, edit, chase revisions", "Pay per piece, every month"], ["Content drafted in your voice in minutes", "Your team reviews and approves", "Spend drops, output goes up"]], l: 2, n: 'Content production eats margin', says: 'Writers cost us a fortune',
+     dig: 'How much of what your writers produce gets rewritten before it goes out?',
+     q: 'What do you spend a month on writers or content contractors?', in: [['a', 'Monthly content spend ($)']],
+     fix: 'an AI content pipeline with one person reviewing', out: 'output stays the same while most of that spend goes',
+     calc: v => `That's ${money(v.a * 12)} a year on content`, ex: {a: 6000},
+     show: BA + ' and the case study',
+     pr: 'An SEO and marketing agency replaced its external writers; the client says it saved over $75,000 a year.'},
+    {id: 'reports', ba: [["Account managers pull data by hand", "Copy into slides or sheets", "Days lost every reporting cycle"], ["Data pulled automatically", "Report builds itself", "Your team reviews and sends"]], l: 2, n: 'Manual client reporting', says: 'Account managers spend days on reports',
+     dig: 'Walk me through how one client report gets made.',
+     q: 'How many hours a week go on reports, and what does an hour of that person cost?', in: [['a', H], ['b', C]],
+     fix: 'automated reporting', out: 'reports build themselves and your team only checks them',
+     calc: v => `That's about ${money(v.a * 4.3 * v.b)} a month`, ex: {a: 12, b: 35},
+     show: BA,
+     pr: 'Several marketing agencies: weekly SEO reports and client reports that now build themselves instead of taking staff days.'},
+    {id: 'onboard', ba: [["New client gets a pile of emails", "Forms and logins chased by hand", "Days lost before work starts"], ["One guided onboarding page", "Forms, logins and steps in order", "Work starts as soon as it's done"]], l: 2, n: 'Messy onboarding', says: 'New clients get a pile of emails',
+     dig: 'What does a new client receive in their first week?',
+     q: 'How many days from a signed contract to the work starting, and how many new clients a month?',
+     in: [['a', 'Days from signed to started'], ['b', 'New clients a month']],
+     fix: 'an onboarding launchpad', out: 'new clients start in days, with nothing chased by email',
+     calc: v => `${v.b} new clients a month each wait ${v.a} days to get started`, ex: {a: 14, b: 4},
+     show: BA + ' and the case study',
+     pr: 'A marketing company serving clinics: a guided onboarding launchpad for every new client.'},
+    {id: 'orders', ba: [["Order arrives", "Several people re-key and check it", "Errors and delays"], ["Order arrives", "Checked and entered automatically", "Your team handles only the exceptions"]], l: 2, n: 'Orders handled by hand', says: 'Every order goes through our team',
+     dig: 'How many people touch an order before it goes out?',
+     q: 'How many hours a week does the team spend handling orders, and what does an hour cost?', in: [['a', H], ['b', C]],
+     fix: 'an automated intake pipeline', out: 'orders flow from enquiry to dispatch without anyone re-keying them',
+     calc: v => `That's about ${money(v.a * 4.3 * v.b)} a month`, ex: {a: 40, b: 20},
+     show: BA + ' and the case study',
+     pr: 'A distribution business: from 5+ people touching each order to none.'},
+    {id: 'tools', ba: [["Same details typed into several systems", "Mistakes between them", "Customers left waiting"], ["Systems talk to each other", "Enter once, updated everywhere", "Customers notified automatically"]], l: 2, n: "Tools don't talk", says: 'We type the same thing into three systems',
+     dig: 'When a job is finished, how does every system find out?',
+     q: 'How many hours a week go on re-typing between systems, and what does an hour cost?', in: [['a', H], ['b', C]],
+     fix: 'a sync between your systems', out: 'data entered once shows up everywhere, and automations fire at the right time',
+     calc: v => `That's about ${money(v.a * 4.3 * v.b)} a month`, ex: {a: 10, b: 25},
+     show: BA + ' and the case study',
+     pr: 'A multi-location service business: systems synced, customers notified in under 60 seconds.'},
+    {id: 'inbox', ba: [["Hundreds of emails a week", "Hours sorting what's worth it", "Good opportunities missed"], ["Every email read and sorted", "The best ones flagged with a summary", "You spend time only on what's worth it"]], l: 2, n: 'Inbox or bid overload', says: "I spend hours sorting what's worth replying to",
+     dig: 'How do you decide what is worth replying to?',
+     q: 'How many hours a week go on sorting and vetting, and what is an hour worth?', in: [['a', H], ['b', V]],
+     fix: 'an AI agent that sorts and qualifies what comes in', out: 'you only see what is worth your time',
+     calc: v => `That's about ${money(v.a * 4.3 * v.b)} a month`, ex: {a: 15, b: 100},
+     show: BA},
+    {id: 'central', ba: [["Everything lives in your head", "Team asks you for every answer", "Nothing moves when you're away"], ["One place for clients, tasks and status", "An assistant answers the team's questions", "The business runs without you in every detail"]], l: 2, n: 'No central system', says: 'It all lives in my head',
+     dig: 'What breaks if you are away for a week?',
+     q: 'How many hours a week do you spend on admin, and what is an hour of your time worth?', in: [['a', H], ['b', V]],
+     fix: 'one system for clients, invoices and files, with an AI assistant on top', out: 'the business runs without everything going through you',
+     calc: v => `That's about ${money(v.a * 4.3 * v.b)} a month of your time`, ex: {a: 10, b: 150},
+     show: BA,
+     pr: 'A marketing agency: one operations dashboard showing every client, task and team member in one place.'},
+    {id: 'churn', ba: [["Clients seem fine", "Then they leave", "No warning, no chance to save them"], ["Results tracked for every client", "At-risk clients flagged early", "You step in before they leave"]], l: 3, n: "Can't see client results", says: "Clients leave and we don't see it coming",
+     dig: 'How do you know a client is happy before they renew?',
+     q: 'How many clients left last year, and what is a client worth in a year?', in: [['a', 'Clients lost last year'], ['b', 'Yearly value of a client ($)']],
+     fix: 'a results dashboard that flags clients at risk', out: 'you see a client slipping months before they leave',
+     calc: v => `That's ${money(v.a * v.b)} a year walking out`, ex: {a: 8, b: 12000},
+     show: BA},
+    {id: 'referrals', ba: [["Happy clients, nobody asks", "Reviews and referrals left to chance", "Growth depends on luck"], ["Requests sent at the happiest moment", "Reviews and introductions collected", "A steady flow of referred clients"]], l: 3, n: 'No reviews or referrals ask', says: 'Happy clients, but they rarely refer',
+     dig: 'When do you ask a happy client for a review or an introduction?',
+     q: 'How many referrals did you get last quarter, and how many active clients do you have?', in: [['a', 'Referrals last quarter'], ['b', 'Active clients']],
+     fix: 'automatic review and referral requests', out: 'happy clients are asked at the right moment, every time',
+     calc: v => `${v.b} clients produced ${v.a} referrals last quarter`, ex: {a: 2, b: 60},
+     show: BA}
+  ];
+
+  const sayThis = (p, v, words) => `You said "${words || p.says}". ${p.calc(v)}. We'd fix it with ${p.fix}, so ${p.out}.`;
+  return {lanes, patterns, money, sayThis};
+})();
+
+</script>
+<script>
+hzLoad(()=>{
+const {lanes:L,patterns:P,money}=window.HZ;
+const byId=Object.fromEntries(P.map(p=>[p.id,p]));
+const TABS=[...L.map((l,i)=>({k:'l'+i,n:l.n})),{k:'rb',n:'Readback'},{k:'brief',n:'Pod brief'}];
+const KEY='hz-call-companion-v1';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const blank=()=>({id:uid(),created:Date.now(),updated:Date.now(),biz:{name:'',industry:'',contact:'',size:''},view:'l0',p:{},wand:['','','',''],order:[],ok:{},rec:{tools:'',logins:'',dm:'',review:'',provide:'',timing:'',notes:''},chk:{}});
+
+let all={},cur=null,timer=null;
+try{all=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){all={}}
+
+const ps=id=>cur.p[id]||(cur.p[id]={on:false,w:'',v:{},pain:0});
+const ready=p=>p.in.every(([k])=>ps(p.id).v[k]!==undefined&&ps(p.id).v[k]!=='');
+const nums=p=>Object.fromEntries(p.in.map(([k])=>[k,Number(ps(p.id).v[k])]));
+const flagged=()=>P.filter(p=>cur.p[p.id]?.on);
+function sayThis(p){
+ const s=ps(p.id),words=s.w.trim()||p.says;
+ if(!ready(p)){const miss=p.in.filter(([k])=>s.v[k]===undefined||s.v[k]==='').map(([,l])=>l.toLowerCase()).join(', ');return {miss:true,t:`Ask for: ${miss}`}}
+ return {miss:false,t:window.HZ.sayThis(p,nums(p),words)};
+}
+function ranked(){
+ const f=flagged().map(p=>p.id);
+ let o=cur.order.filter(id=>f.includes(id));
+ const rest=f.filter(id=>!o.includes(id)).sort((a,b)=>(ps(b).pain-ps(a).pain)||((byId[a].l>1)-(byId[b].l>1))||(ready(byId[b])-ready(byId[a])));
+ return [...o,...rest];
+}
+
+function save(){
+ cur.updated=Date.now();all[cur.id]=cur;
+ try{localStorage.setItem(KEY,JSON.stringify(all));localStorage.setItem('hz-present-current',cur.id)}catch(e){}
+ clearTimeout(timer);
+ timer=setTimeout(async()=>{
+  // Saves in this browser only. To add accounts, send `cur` to your server here.
+  showSave();
+ },700);
+}
+function showSave(msg){
+ const t=new Date(cur.updated).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});
+ $('save').textContent=msg||`Saved in this browser at ${t}`;
+}
+
+function renderPick(){
+ const list=Object.values({...all,[cur.id]:cur}).sort((a,b)=>b.updated-a.updated);
+ $('pick').innerHTML=list.map(a=>`<option value="${esc(a.id)}"${a.id===cur.id?' selected':''}>${esc(a.biz.name||'Untitled audit')} · ${esc(new Date(a.created).toLocaleDateString())}</option>`).join('');
+}
+function renderBiz(){for(const k of ['name','industry','contact','size'])$('b-'+k).value=cur.biz[k]||''}
+function count(i){const ps_=P.filter(p=>p.l===i);return ps_.filter(p=>cur.p[p.id]?.on).length}
+function renderTabs(){
+ $('tabs').innerHTML=TABS.map((t,i)=>{
+  const c=i<4?count(i):t.k==='rb'?flagged().length:'';
+  return `<button data-tab="${t.k}" aria-current="${cur.view===t.k}">${esc(t.n)}${c!==''?`<small>${c}</small>`:''}</button>`}).join('');
+}
+function card(p){
+ const s=ps(p.id),line=sayThis(p);
+ return `<article class="pat${s.on?' on':''}" id="pat-${p.id}">
+  <header><div><h3>${esc(p.n)}</h3><p class="says">"${esc(p.says)}"</p></div>
+  <button class="flag" data-flag="${p.id}" aria-pressed="${s.on}">${s.on?'Heard':'Heard this'}</button></header>
+  <p class="q"><b>Ask:</b> ${esc(p.q)}</p>
+  <div class="body">
+   <div class="nums">${p.in.map(([k,l])=>`<label>${esc(l)}<input type="number" inputmode="decimal" min="0" id="v-${p.id}-${k}" data-p="${p.id}" data-k="${k}" value="${esc(s.v[k]??'')}"></label>`).join('')}</div>
+   <label>Their words<input id="w-${p.id}" data-p="${p.id}" data-k="w" value="${esc(s.w)}" placeholder="${esc(p.says)}" autocomplete="off"></label>
+   <div class="pain" role="group" aria-label="How much it hurts"><span>Hurts</span>${[1,2,3,4,5].map(n=>`<button class="sm" data-pain="${p.id}" data-n="${n}" aria-pressed="${s.pain===n}">${n}</button>`).join('')}</div>
+   <p class="line${line.miss?' miss':''}" id="line-${p.id}">${esc(line.t)}</p>
+   ${p.pr?`<p class="proof">Proof you can cite: ${esc(p.pr)}</p>`:''}
+  </div></article>`;
+}
+function renderLane(i){
+ const l=L[i];
+ return `<div class="lead"><div><h2>${i+1}. ${esc(l.n)}</h2><p class="note">${esc(l.s)} · tap "Heard this" when the owner describes a problem, then get their numbers.</p></div>
+  <div class="ask"><b>Open with</b><p>"${esc(l.o)}"</p></div></div>
+  <div class="grid">${P.filter(p=>p.l===i).map(card).join('')}</div>
+  <div class="wand ask"><b>Close the lane with the magic wand</b><p>"If you could make one task in this area disappear, which would it be?"</p>
+  <label style="margin-top:10px">Their answer<textarea id="wand-${i}" data-wand="${i}">${esc(cur.wand[i])}</textarea></label></div>
+  <div class="bar">${i>0?`<button data-tab="l${i-1}">Back</button>`:''}<button class="go" data-tab="${i<3?'l'+(i+1):'rb'}">${i<3?'Next lane: '+esc(L[i+1].n):'Go to readback'}</button></div>`;
+}
+function door(r){
+ const okd=r.filter(id=>cur.ok[id]);
+ const id=okd[0]||r[0];if(!id)return '';
+ const p=byId[id];
+ return `<div class="door"><h3>Lead with: ${esc(p.n)}</h3>
+  <p>Phase 1 (90 days): ${esc(p.fix)}, so ${esc(p.out)}. Everything else on this list becomes phase 2.</p>
+  <span class="tag">${okd.length?'Confirmed by the owner':'Not confirmed yet: read the list back first'}</span>
+  <p>Next step: book the second call, then open the <a href="present.html" style="color:#fff">call-2 presentation</a> built from this audit.</p></div>`;
+}
+function renderRb(){
+ const r=ranked(),skipped=L.map((l,i)=>[l,i]).filter(([,i])=>!count(i)&&!cur.wand[i].trim()).map(([l])=>l.n);
+ if(!r.length)return `<h2>Readback</h2><div class="empty" style="margin-top:16px">No problems flagged yet. Walk the four lanes and tap "Heard this" when the owner describes a problem.</div>`;
+ return `<div class="lead"><div><h2>Here's what I heard</h2><p class="note">Read each line out. Tick it when the owner agrees. Reorder until the top one is what they'd fix first.</p></div>
+  <div class="ask"><b>Say</b><p>"Before we finish, let me read back what I heard, and you tell me if I've got it right."</p></div></div>
+  ${skipped.length?`<p class="warnbox">Lanes not covered yet: ${esc(skipped.join(', '))}.</p>`:''}
+  <ol class="rb">${r.map((id,i)=>{const p=byId[id],s=ps(id),line=sayThis(p);return `<li>
+   <span class="n">${i+1}</span>
+   <div><div class="meta">${esc(L[p.l].n)} · ${esc(p.n)} · hurts ${s.pain||'?'} of 5</div><p class="say"${line.miss?' style="color:var(--warn)"':''}>${esc(line.t)}</p></div>
+   <div class="act"><label class="ck"><input type="checkbox" id="ok-${id}" data-ok="${id}"${cur.ok[id]?' checked':''}> Agreed</label>
+   <button class="sm" data-mv="${id}" data-d="-1" aria-label="Move up"${i===0?' disabled':''}>Up</button><button class="sm" data-mv="${id}" data-d="1" aria-label="Move down"${i===r.length-1?' disabled':''}>Down</button></div></li>`}).join('')}</ol>
+  ${door(r)}
+  <div class="bar"><button id="copy-rb">Copy readback</button><button class="go" data-tab="brief">Pod brief</button><span class="note" id="cp-rb"></span></div>
+  <p class="note">Every amount is an estimate built only from the owner's own numbers. Say so when you read it.</p>`;
+}
+const CHK=[
+ ['signed','The client has signed with you, on the pricing option you agreed'],
+ ['pod','You have hired the pod (25 or 40 hours a week)'],
+ ['rec','Both call recordings are sent to the pod: discovery and demo'],
+ ['logins','Every login is listed with who holds it, and access is given or booked'],
+ ['dm','One decision maker is named, who signs off each build'],
+ ['review','The client agreed to review each build within the number of days set above'],
+ ['provide','Everything the client must provide is listed, with who sends it'],
+ ['plan','The client knows the full plan, timing and running costs come from the delivery team within days of kickoff'],
+ ['kick','The onboarding call is booked with the pod lead and the customer success manager']];
+const chkDone=()=>CHK.filter(([k])=>cur.chk?.[k]).length;
+function brief(){
+ const r=ranked(),b=cur.biz,d=r.filter(id=>cur.ok[id])[0]||r[0];
+ const lines=[`POD BRIEF: ${b.name||'Untitled'}`,`Industry: ${b.industry||'-'} · Team: ${b.size||'-'} · Owner: ${b.contact||'-'}`,`Audit date: ${new Date(cur.created).toLocaleDateString()}`,'',`DOOR OPENER (phase 1): ${d?byId[d].n+' -> '+byId[d].fix:'-'}`,'','CONFIRMED PROBLEMS, IN THE OWNER\'S ORDER'];
+ r.forEach((id,i)=>{const p=byId[id],s=ps(id);lines.push(`${i+1}. [${L[p.l].n}] ${p.n}${cur.ok[id]?'':' (not confirmed)'}`,`   Owner said: "${s.w.trim()||'-'}"`,`   Numbers: ${p.in.map(([k,l])=>`${l}: ${s.v[k]??'-'}`).join('; ')}`,`   Hurts: ${s.pain||'-'} of 5 · Fix type: ${p.fix}`)});
+ lines.push('','MAGIC WAND ANSWERS');L.forEach((l,i)=>lines.push(`${l.n}: ${cur.wand[i].trim()||'-'}`));
+ const rc=cur.rec;lines.push('','ACCESS AND LOGISTICS',`Current tools: ${rc.tools||'-'}`,`Who holds the logins: ${rc.logins||'-'}`,`Decision maker: ${rc.dm||'-'}`,`Client reviews each build within: ${rc.review?rc.review+' business days':'-'}`,`Client will provide: ${rc.provide||'-'}`,`Timing: ${rc.timing||'-'}`,`Notes: ${rc.notes||'-'}`);
+ lines.push('',`HANDOFF CHECKLIST (${chkDone()} of ${CHK.length} done)`,...CHK.map(([k,t])=>`[${cur.chk?.[k]?'x':' '}] ${t}`));
+ return lines.join('\n');
+}
+function renderBrief(){
+ return `<div class="lead"><div><h2>Pod brief</h2><p class="note">Fill in access and timing before you hang up. The pod starts its 3DX from this.</p></div>
+  <div class="ask"><b>Ask</b><p>"Which tools do you use today, and who has the logins?"</p></div></div>
+  <div class="two">
+   <div style="display:grid;gap:12px">
+    <label>Current tools (CRM, phone, email, website)<textarea id="r-tools" data-r="tools">${esc(cur.rec.tools)}</textarea></label>
+    <label>Who holds the logins<input id="r-logins" data-r="logins" value="${esc(cur.rec.logins)}" autocomplete="off"></label>
+    <label>Decision maker<input id="r-dm" data-r="dm" value="${esc(cur.rec.dm)}" autocomplete="off"></label>
+    <label>Client reviews each build within (business days)<input id="r-review" data-r="review" value="${esc(cur.rec.review??'')}" inputmode="numeric" placeholder="3" autocomplete="off"></label>
+    <label>What the client must provide (videos, links, lists) and who sends it<textarea id="r-provide" data-r="provide">${esc(cur.rec.provide??'')}</textarea></label>
+    <label>Timing and budget signal<input id="r-timing" data-r="timing" value="${esc(cur.rec.timing)}" autocomplete="off"></label>
+    <label>Other notes<textarea id="r-notes" data-r="notes">${esc(cur.rec.notes)}</textarea></label>
+   </div>
+   <div><pre id="brief">${esc(brief())}</pre><div class="bar"><button class="go" id="copy-brief">Copy brief</button><span class="note" id="cp-brief"></span></div></div>
+  </div>
+  <section class="chk" aria-labelledby="chk-h"><h3 id="chk-h">Handoff checklist <span class="note" id="chk-n">${chkDone()} of ${CHK.length} done</span></h3>
+   <p class="note">Tick these before the pod's kickoff. Most project delays come from clients slow to review the work or send what the pod needs, so agree both now.</p>
+   <ul>${CHK.map(([k,t])=>`<li><label class="ck"><input type="checkbox" id="chk-${k}" data-chk="${k}"${cur.chk?.[k]?' checked':''}> ${esc(t)}</label></li>`).join('')}</ul>
+  </section>`;
+}
+function render(){
+ renderTabs();
+ const v=cur.view;
+ $('view').innerHTML=v==='rb'?renderRb():v==='brief'?renderBrief():renderLane(Number(v.slice(1)));
+}
+function load(a){cur=a;try{localStorage.setItem('hz-present-current',a.id)}catch(e){}renderPick();renderBiz();render();if(cur.updated)showSave()}
+const PFX='HZ-AUDIT-1:';
+const enc=a=>{const b=new TextEncoder().encode(JSON.stringify(a));let s='';for(let i=0;i<b.length;i+=8192)s+=String.fromCharCode(...b.subarray(i,i+8192));return PFX+btoa(s)};
+const dec=t=>{t=t.replace(/\s+/g,'');if(!t.startsWith(PFX))throw new Error('prefix');const bin=atob(t.slice(PFX.length));return JSON.parse(new TextDecoder().decode(Uint8Array.from(bin,c=>c.charCodeAt(0))))};
+const str=(x,n=2000)=>typeof x==='string'?x.slice(0,n):(typeof x==='number'?String(x).slice(0,n):'');
+function clean(a){
+ if(!a||typeof a!=='object'||typeof a.biz!=='object'||typeof a.p!=='object')throw new Error('shape');
+ const b=blank();
+ if(/^[a-z0-9-]{4,40}$/i.test(a.id))b.id=a.id;
+ b.created=Number(a.created)||Date.now();b.updated=Number(a.updated)||Date.now();
+ for(const k of Object.keys(b.biz))b.biz[k]=str(a.biz[k],200);
+ for(const p of P){const x=a.p[p.id];if(!x||typeof x!=='object')continue;
+  b.p[p.id]={on:!!x.on,w:str(x.w),v:Object.fromEntries(p.in.map(([k])=>[k,str(x.v?.[k],20)]).filter(([,v])=>v!=='')),pain:Math.min(5,Math.max(0,Number(x.pain)|0))}}
+ b.wand=[0,1,2,3].map(i=>str(a.wand?.[i]));
+ b.order=(Array.isArray(a.order)?a.order:[]).filter(id=>byId[id]);
+ b.ok=Object.fromEntries(P.filter(p=>a.ok?.[p.id]).map(p=>[p.id,true]));
+ for(const k of Object.keys(b.rec))b.rec[k]=str(a.rec?.[k]);
+ b.chk=Object.fromEntries(CHK.filter(([k])=>a.chk?.[k]).map(([k])=>[k,true]));
+ const o=a.offer;
+ if(o&&typeof o==='object'){const opt={};for(const k of ['flat','value','share','single']){const x=o.opt?.[k]||{};opt[k]={on:!!x.on,amt:str(x.amt,12),pct:str(x.pct,6),setup:str(x.setup,12),what:str(x.what,80)}}
+  b.offer={seller:str(o.seller,120),word:str(o.word,40),inc:o.inc&&typeof o.inc==='object'?Object.fromEntries(P.filter(p=>o.inc[p.id]).map(p=>[p.id,true])):null,opt}}
+ b.view='rb';return b;
+}
+function importAudit(){
+ const m=$('mv-msg');let a;
+ try{a=clean(dec($('mv-in').value))}catch(e){m.textContent="That isn't a complete audit code. Copy it again on the other device and paste all of it.";return}
+ const old=all[a.id];let note='Audit loaded.';
+ if(old&&old.updated>a.updated){a.id=uid();a.biz.name=(a.biz.name||'Untitled audit')+' (moved copy)';note='This device had a newer version, so the code was loaded as a separate copy.'}
+ else if(old)note='Audit loaded. It replaced the older copy on this device.';
+ all[a.id]=a;load(a);save();$('mv-in').value='';m.textContent=note;
+}
+function copy(text,out){navigator.clipboard.writeText(text).then(()=>{$(out).textContent='Copied'},()=>{$(out).textContent='Copy blocked: select the text and copy it'})}
+
+document.addEventListener('click',e=>{
+ const t=e.target.closest('button');if(!t)return;
+ if(t.dataset.tab){cur.view=t.dataset.tab;save();render();scrollTo({top:0});return}
+ if(t.dataset.flag){const s=ps(t.dataset.flag);s.on=!s.on;save();const el=$('pat-'+t.dataset.flag);el.outerHTML=card(byId[t.dataset.flag]);renderTabs();return}
+ if(t.dataset.pain){const s=ps(t.dataset.pain);s.pain=Number(t.dataset.n);save();for(const b of document.querySelectorAll(`[data-pain="${t.dataset.pain}"]`))b.setAttribute('aria-pressed',b===t);return}
+ if(t.dataset.mv){const r=ranked(),i=r.indexOf(t.dataset.mv),j=i+Number(t.dataset.d);if(j<0||j>=r.length)return;[r[i],r[j]]=[r[j],r[i]];cur.order=r;save();render();return}
+ if(t.id==='copy-rb'){copy(ranked().map((id,i)=>`${i+1}. ${sayThis(byId[id]).t}`).join('\n'),'cp-rb');return}
+ if(t.id==='copy-brief'){copy(brief(),'cp-brief');return}
+ if(t.id==='move-btn'){const s=$('move'),open=s.hidden;s.hidden=!open;t.setAttribute('aria-expanded',open);if(open){$('mv-out').hidden=true;$('mv-cp').textContent='';$('mv-msg').textContent='';$('mv-copy').focus()}return}
+ if(t.id==='mv-close'){$('move').hidden=true;$('move-btn').setAttribute('aria-expanded','false');$('move-btn').focus();return}
+ if(t.id==='mv-copy'){const code=enc(cur),o=$('mv-out');o.value=code;o.hidden=false;navigator.clipboard.writeText(code).then(()=>{$('mv-cp').textContent=`Copied "${cur.biz.name||'Untitled audit'}". Paste it on the other device.`},()=>{$('mv-cp').textContent='Copy was blocked. Select the code below and copy it.';o.focus();o.select()});return}
+ if(t.id==='mv-load'){importAudit();return}
+ if(t.id==='new'){load(blank());save();return}
+ if(t.id==='sample'){load(sampleAudit());save();return}
+});
+document.addEventListener('input',e=>{
+ const t=e.target,d=t.dataset;
+ if(d.b){cur.biz[d.b]=t.value;save();if(d.b==='name')renderPick();return}
+ if(d.p){const s=ps(d.p);if(d.k==='w')s.w=t.value;else s.v[d.k]=t.value;save();const line=sayThis(byId[d.p]),el=$('line-'+d.p);el.textContent=line.t;el.classList.toggle('miss',line.miss);return}
+ if(d.wand){cur.wand[Number(d.wand)]=t.value;save();return}
+ if(d.r){cur.rec[d.r]=t.value;save();$('brief').textContent=brief();return}
+});
+document.addEventListener('change',e=>{
+ const t=e.target;
+ if(t.id==='pick'){load(all[t.value]);return}
+ if(t.dataset.chk){cur.chk=cur.chk||{};cur.chk[t.dataset.chk]=t.checked;save();$('brief').textContent=brief();$('chk-n').textContent=`${chkDone()} of ${CHK.length} done`;return}
+ if(t.dataset.ok){cur.ok[t.dataset.ok]=t.checked;save();const r=ranked(),old=document.querySelector('.door');if(old)old.outerHTML=door(r);return}
+});
+
+function sampleAudit(){
+ const a=blank();
+ a.biz={name:'Practice: Ridgeline Plumbing',industry:'Home services',contact:'Dana (owner)',size:'6 staff, 1 location'};
+ a.p={calls:{on:true,w:"When we're on a job nobody picks up",v:{a:'15',c:'30',b:'450'},pain:5},followup:{on:true,w:'Quotes go out and we never chase them',v:{a:'20',c:'25',b:'900'},pain:4},reports:{on:false,w:'',v:{},pain:0},churn:{on:true,w:'',v:{a:'12'},pain:2}};
+ a.wand=['','Chasing quotes','Paperwork at the end of each job',''];
+ return a;
+}
+
+{
+ const list=Object.values(all).sort((x,y)=>y.updated-x.updated);
+ load(list[0]||sampleAudit());
+}
+
+});
+</script>
+</body>
+</html>
