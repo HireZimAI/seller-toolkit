@@ -20,7 +20,15 @@ Open `index.html` in a browser. Or serve the folder:
 npx serve .
 ```
 
-## Deploy to Cloudflare Pages (recommended)
+## Deploy to Railway
+
+1. Railway → New project → Deploy from GitHub repo → this repository, branch `main`.
+2. No settings needed: Railway installs the one dependency (`serve`) and runs `npm start`, which serves the folder on Railway's `PORT`.
+3. Settings → Networking → Generate domain, or add a custom domain such as `tools.hirezim.ai` and the CNAME record Railway shows.
+
+Railway has no built-in member login. To limit it to paying members, put the custom domain behind Cloudflare Access (see below): proxy the domain through Cloudflare and add the Access application on it.
+
+## Deploy to Cloudflare Pages
 
 1. Cloudflare dashboard → Workers & Pages → Create → Pages → Connect to Git → pick this repository.
 2. Framework preset: **None**. Build command: **leave empty**. Build output directory: **`/`**.

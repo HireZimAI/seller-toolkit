@@ -1,0 +1,13 @@
+{
+  "name": "seller-toolkit",
+  "private": true,
+  "description": "Discovery call companion, call-2 presentation and pattern cards. Static pages.",
+  "scripts": {
+    "start": "serve . -l tcp://0.0.0.0:${PORT:-3000} --no-clipboard",
+    "build:ghl": "node build.mjs"
+  },
+  "dependencies": {
+    "serve": "14.2.4"
+  },
+  "engines": {"node": ">=18"}
+}
